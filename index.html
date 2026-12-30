@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#000000" />
+  <meta property="og:title" content="для тебя" />
+  <meta property="og:description" content="♡" />
+  <title>для тебя</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --card-bg: rgba(20, 20, 25, 0.92);
+      --card-border: rgba(255, 255, 255, 0.09);
+      --text-main: #f0eff5;
+      --text-muted: rgba(255, 255, 255, 0.38);
+      --accent: #ff3b82;
+      --accent-glow: rgba(255, 45, 118, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    .app {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: max(22px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+    }
+
+    /* Soft ambient backdrop glow behind the heart */
+    .ambient-glow {
+      position: fixed;
+      top: 46%;
+      left: 50%;
+      width: min(82vw, 380px);
+      height: min(82vw, 380px);
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      pointer-events: none;
+      background: radial-gradient(circle, rgba(255, 36, 110, 0.22) 0%, rgba(180, 16, 75, 0.08) 42%, rgba(0, 0, 0, 0) 72%);
+      transition: background 0.9s ease, opacity 0.9s ease;
+      z-index: 0;
+    }
+
+    body.is-blue .ambient-glow {
+      background: radial-gradient(circle, rgba(30, 160, 255, 0.26) 0%, rgba(18, 90, 220, 0.10) 44%, rgba(0, 0, 0, 0) 72%);
+    }
+
+    /* Top typewriter title */
+    .header {
+      position: relative;
+      z-index: 2;
+      padding-top: 8px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(22px, 6vw, 28px);
+      font-weight: 300;
+      letter-spacing: 0.04em;
+      color: rgba(246, 244, 252, 0.92);
+      text-shadow: 0 0 18px rgba(255, 255, 255, 0.12);
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 1.5px;
+      height: 1.05em;
+      margin-left: 3px;
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 8px rgba(255, 110, 165, 0.7);
+      animation: blink 1.05s steps(1, end) infinite;
+      transition: box-shadow 0.6s ease, background 0.6s ease;
+    }
+
+    body.is-blue .cursor {
+      background: #dff6ff;
+      box-shadow: 0 0 10px rgba(56, 200, 255, 0.9);
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* Center 3D ASCII Heart Stage */
+    .stage-wrap {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    .canvas-box {
+      position: relative;
+      width: min(94vw, 440px);
+      height: min(50dvh, 410px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    #glowCanvas,
+    #heartCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #glowCanvas {
+      filter: blur(11px) saturate(1.45);
+      opacity: 0.78;
+      pointer-events: none;
+    }
+
+    #heartCanvas {
+      z-index: 1;
+    }
+
+    .hint {
+      margin-top: 2px;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: lowercase;
+      color: rgba(255, 255, 255, 0.34);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+      animation: pulseHint 2.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .hint.hidden {
+      opacity: 0 !important;
+      transform: translateY(4px);
+      animation: none;
+    }
+
+    @keyframes pulseHint {
+      0%, 100% { opacity: 0.24; }
+      50% { opacity: 0.56; }
+    }
+
+    /* Bottom macOS-style Code Window */
+    .code-card {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, border-color 0.7s ease;
+    }
+
+    body.is-blue .code-card {
+      border-color: rgba(70, 185, 255, 0.2);
+    }
+
+    .code-card.closed {
+      display: none;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      background: rgba(255, 255, 255, 0.025);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .code-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .dot.red { background: #ff5f56; }
+    .dot.yellow { background: #ffbd2e; }
+    .dot.green { background: #27c93f; }
+
+    .filename {
+      font-family: "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, "Courier New", monospace;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.54);
+      letter-spacing: 0.01em;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, 0.42);
+      font-size: 18px;
+      line-height: 1;
+      padding: 2px 6px;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+
+    .close-btn:active {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .code-body {
+      padding: 12px 14px 14px;
+      font-family: "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, "Courier New", monospace;
+      font-size: clamp(11px, 3vw, 13px);
+      line-height: 1.58;
+      overflow-x: auto;
+      white-space: pre;
+      scrollbar-width: none;
+    }
+
+    .code-body::-webkit-scrollbar {
+      display: none;
+    }
+
+    .code-line {
+      display: flex;
+      align-items: baseline;
+      border-radius: 4px;
+      transition: background 0.45s ease;
+    }
+
+    .code-line.flash {
+      background: rgba(56, 195, 255, 0.14);
+    }
+
+    .code-line.flash-pink {
+      background: rgba(255, 65, 135, 0.14);
+    }
+
+    .ln {
+      display: inline-block;
+      width: 24px;
+      flex-shrink: 0;
+      color: rgba(255, 255, 255, 0.24);
+      text-align: right;
+      margin-right: 14px;
+      font-size: 0.92em;
+    }
+
+    .kw { color: #d58cff; }
+    .fn { color: #82b4ff; }
+    .var { color: #e2e6f0; }
+    .op { color: #89ddff; }
+    .num { color: #f7c66d; }
+    .str-pink { color: #ff6fa5; transition: color 0.5s ease; }
+    .str-blue { color: #48d5ff; transition: color 0.5s ease; }
+
+    /* Pill to reopen code window if user closes it */
+    .reopen-pill {
+      position: relative;
+      z-index: 3;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(24, 24, 30, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.65);
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .reopen-pill.visible {
+      display: inline-flex;
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-glow"></div>
+
+  <main class="app">
+    <header class="header">
+      <span id="typedText"></span><span class="cursor"></span>
+    </header>
+
+    <section class="stage-wrap">
+      <div class="canvas-box" id="canvasBox" aria-label="Интерактивное 3D сердце">
+        <canvas id="glowCanvas"></canvas>
+        <canvas id="heartCanvas"></canvas>
+      </div>
+      <div class="hint" id="hint">коснись сердечка</div>
+    </section>
+
+    <section class="code-card" id="codeCard">
+      <div class="code-header">
+        <div class="code-left">
+          <div class="dots">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+          </div>
+          <span class="filename">heart.py — main()</span>
+        </div>
+        <button class="close-btn" id="closeCode" aria-label="Свернуть код">&times;</button>
+      </div>
+      <div class="code-body" id="codeBody">
+        <div class="code-line"><span class="ln">8</span><span><span class="kw">def</span> <span class="fn">heart</span>(<span class="var">x</span>, <span class="var">y</span>, <span class="var">z</span>, <span class="var">beat</span>):</span></div>
+        <div class="code-line"><span class="ln">9</span><span>    <span class="var">a</span> <span class="op">=</span> (<span class="var">x</span><span class="op">*</span><span class="var">x</span> <span class="op">+</span> <span class="num">2.25</span><span class="op">*</span><span class="var">z</span><span class="op">*</span><span class="var">z</span> <span class="op">+</span> <span class="var">y</span><span class="op">*</span><span class="var">y</span> <span class="op">-</span> <span class="num">1</span>) <span class="op">**</span> <span class="num">3</span></span></div>
+        <div class="code-line"><span class="ln">10</span><span>    <span class="kw">return</span> <span class="var">a</span> <span class="op">-</span> (<span class="var">x</span><span class="op">*</span><span class="var">x</span> <span class="op">+</span> <span class="num">0.11</span><span class="op">*</span><span class="var">z</span><span class="op">*</span><span class="var">z</span>) <span class="op">*</span> (<span class="var">y</span> <span class="op">**</span> <span class="num">3</span>)</span></div>
+        <div class="code-line"><span class="ln">11</span><span></span></div>
+        <div class="code-line"><span class="ln">12</span><span><span class="kw">def</span> <span class="fn">shade</span>(<span class="var">normal</span>, <span class="var">light</span><span class="op">=</span>(<span class="num">-0.45</span>, <span class="num">0.70</span>, <span class="num">0.55</span>)):</span></div>
+        <div class="code-line"><span class="ln">13</span><span>    <span class="var">diffuse</span> <span class="op">=</span> <span class="fn">max</span>(<span class="num">0.0</span>, <span class="fn">dot</span>(<span class="var">normal</span>, <span class="var">light</span>))</span></div>
+        <div class="code-line" id="paletteLine"><span class="ln">14</span><span>    <span class="var">color</span> <span class="op">=</span> <span id="paletteVal" class="str-pink">"crimson"</span>  <span style="color:rgba(255,255,255,0.28)"># on_touch -&gt; blue</span></span></div>
+      </div>
+    </section>
+
+    <button class="reopen-pill" id="reopenCode">&lt;/&gt; heart.py</button>
+  </main>
+
+  <script>
+    (() => {
+      // 1. Typewriter header ("для тебя:")
+      const phraseTitle = "для тебя:";
+      const typedEl = document.getElementById("typedText");
+      let charIdx = 0;
+      function typeNext() {
+        if (charIdx <= phraseTitle.length) {
+          typedEl.textContent = phraseTitle.slice(0, charIdx);
+          charIdx++;
+          setTimeout(typeNext, 95 + Math.random() * 55);
+        }
+      }
+      setTimeout(typeNext, 260);
+
+      // 2. Code card toggle
+      const codeCard = document.getElementById("codeCard");
+      const closeCode = document.getElementById("closeCode");
+      const reopenCode = document.getElementById("reopenCode");
+      const paletteLine = document.getElementById("paletteLine");
+      const paletteVal = document.getElementById("paletteVal");
+      const hintEl = document.getElementById("hint");
+
+      closeCode.addEventListener("click", () => {
+        codeCard.classList.add("closed");
+        reopenCode.classList.add("visible");
+      });
+      reopenCode.addEventListener("click", () => {
+        reopenCode.classList.remove("visible");
+        codeCard.classList.remove("closed");
+      });
+
+      // 3. 3D Shaded ASCII Heart Renderer
+      const box = document.getElementById("canvasBox");
+      const canvas = document.getElementById("heartCanvas");
+      const glowCanvas = document.getElementById("glowCanvas");
+      const ctx = canvas.getContext("2d");
+      const gctx = glowCanvas.getContext("2d");
+
+      // Repeating word pattern forming the heart
+      const wordStream = "для*тебя:для:тебя*";
+      const streamLen = wordStream.length;
+
+      let width = 360;
+      let height = 360;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let cols = 48;
+      let rows = 28;
+      let fontSize = 13;
+
+      function resize() {
+        const rect = box.getBoundingClientRect();
+        width = Math.max(260, Math.floor(rect.width));
+        height = Math.max(240, Math.floor(rect.height));
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Low-res glow canvas for ultra-fast GPU-accelerated neon bloom
+        glowCanvas.width = Math.max(120, Math.floor(width * 0.45));
+        glowCanvas.height = Math.max(120, Math.floor(height * 0.45));
+
+        const minSide = Math.min(width, height);
+        fontSize = Math.max(10, Math.min(14, Math.round(minSide / 29)));
+        const charW = fontSize * 0.62;
+        const charH = fontSize * 1.08;
+        cols = Math.min(54, Math.max(36, Math.floor((width * 0.94) / charW)));
+        rows = Math.min(32, Math.max(22, Math.floor((height * 0.92) / charH)));
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      // Taubin 3D heart implicit function: F(x, y, z) <= 0 is inside
+      function heartF(x, y, z) {
+        const yy = y * 1.05;
+        const x2 = x * x;
+        const y2 = yy * yy;
+        const z2 = z * z;
+        const a = x2 + 2.25 * z2 + y2 - 1.0;
+        return a * a * a - (x2 + 0.1125 * z2) * (y2 * yy);
+      }
+
+      // Analytical gradient for exact 3D surface normals
+      function heartNormal(x, y, z) {
+        const yy = y * 1.05;
+        const x2 = x * x;
+        const y2 = yy * yy;
+        const z2 = z * z;
+        const a = x2 + 2.25 * z2 + y2 - 1.0;
+        const a2_3 = 3.0 * a * a;
+        const y3 = y2 * yy;
+
+        const nx = a2_3 * (2.0 * x) - (2.0 * x) * y3;
+        const ny = (a2_3 * (2.0 * yy) - (x2 + 0.1125 * z2) * (3.0 * y2)) * 1.05;
+        const nz = a2_3 * (4.5 * z) - (0.225 * z) * y3;
+
+        const len = Math.hypot(nx, ny, nz) || 1.0;
+        return [nx / len, ny / len, nz / len];
+      }
+
+      // Color palettes: Pink-Crimson (0) -> Electric Neon Blue (1)
+      function lerp(a, b, t) { return a + (b - a) * t; }
+
+      function samplePalette(lum, blueMix) {
+        // lum in [0, 1]
+        // Crimson / magenta-pink stops (matching reference glow)
+        let pr, pg, pb;
+        if (lum < 0.45) {
+          const t = lum / 0.45;
+          pr = lerp(58, 225, t);
+          pg = lerp(6, 22, t);
+          pb = lerp(24, 96, t);
+        } else if (lum < 0.82) {
+          const t = (lum - 0.45) / 0.37;
+          pr = lerp(225, 255, t);
+          pg = lerp(22, 118, t);
+          pb = lerp(96, 178, t);
+        } else {
+          const t = (lum - 0.82) / 0.18;
+          pr = lerp(255, 255, t);
+          pg = lerp(118, 236, t);
+          pb = lerp(178, 246, t);
+        }
+
+        // Electric sapphire -> vivid neon cyan-blue -> ice white
+        let br, bg, bb;
+        if (lum < 0.45) {
+          const t = lum / 0.45;
+          br = lerp(8, 18, t);
+          bg = lerp(22, 108, t);
+          bb = lerp(74, 245, t);
+        } else if (lum < 0.82) {
+          const t = (lum - 0.45) / 0.37;
+          br = lerp(18, 86, t);
+          bg = lerp(108, 212, t);
+          bb = lerp(245, 255, t);
+        } else {
+          const t = (lum - 0.82) / 0.18;
+          br = lerp(86, 228, t);
+          bg = lerp(212, 248, t);
+          bb = lerp(255, 255, t);
+        }
+
+        const r = Math.round(lerp(pr, br, blueMix));
+        const g = Math.round(lerp(pg, bg, blueMix));
+        const b = Math.round(lerp(pb, bb, blueMix));
+        return `rgb(${r},${g},${b})`;
+      }
+
+      // Interactive state
+      let isBlue = false;
+      let hasTouchedOnce = false;
+      let globalBlue = 0;         // Smooth 0..1 transition
+      let rippleActive = false;
+      let rippleOrigin = { x: 0.5, y: 0.5 };
+      let rippleRadius = 0;
+      let rippleTargetBlue = 0;
+      let prevBlueBase = 0;
+
+      // 3D rotation + drag inertia
+      let yaw = -0.22;
+      let pitch = 0.06;
+      let velYaw = 0;
+      let velPitch = 0;
+      let dragging = false;
+      let pointerDownPos = { x: 0, y: 0 };
+      let lastPointerPos = { x: 0, y: 0 };
+      let firstTouchTriggeredOnDown = false;
+
+      // Spark particles on touch
+      const particles = [];
+
+      function spawnParticles(px, py, toBlue) {
+        const count = 18;
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+          const speed = 0.9 + Math.random() * 2.4;
+          particles.push({
+            x: px,
+            y: py,
+            vx: Math.cos(ang) * speed,
+            vy: Math.sin(ang) * speed - 0.5,
+            life: 1.0,
+            decay: 0.018 + Math.random() * 0.018,
+            size: 1.5 + Math.random() * 2.4,
+            blue: toBlue
+          });
+        }
+      }
+
+      function triggerColorSwitch(targetBlue, normX, normY, px, py) {
+        prevBlueBase = globalBlue;
+        isBlue = targetBlue;
+        rippleTargetBlue = isBlue ? 1 : 0;
+        rippleOrigin = { x: normX, y: normY };
+        rippleRadius = 0.01;
+        rippleActive = true;
+
+        document.body.classList.toggle("is-blue", isBlue);
+        hintEl.classList.add("hidden");
+
+        // Update code snippet dynamically
+        paletteVal.textContent = isBlue ? '"blue"' : '"crimson"';
+        paletteVal.className = isBlue ? "str-blue" : "str-pink";
+        paletteLine.classList.remove("flash", "flash-pink");
+        void paletteLine.offsetWidth;
+        paletteLine.classList.add(isBlue ? "flash" : "flash-pink");
+        setTimeout(() => paletteLine.classList.remove("flash", "flash-pink"), 750);
+
+        spawnParticles(px, py, isBlue);
+      }
+
+      function getCanvasCoords(e) {
+        const rect = canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        return {
+          px,
+          py,
+          nx: Math.max(0, Math.min(1, px / rect.width)),
+          ny: Math.max(0, Math.min(1, py / rect.height))
+        };
+      }
+
+      box.addEventListener("pointerdown", (e) => {
+        box.setPointerCapture(e.pointerId);
+        dragging = true;
+        pointerDownPos = { x: e.clientX, y: e.clientY };
+        lastPointerPos = { x: e.clientX, y: e.clientY };
+        firstTouchTriggeredOnDown = false;
+
+        // Guarantee immediate blue transformation on the very first touch!
+        if (!hasTouchedOnce) {
+          hasTouchedOnce = true;
+          firstTouchTriggeredOnDown = true;
+          const { px, py, nx, ny } = getCanvasCoords(e);
+          triggerColorSwitch(true, nx, ny, px, py);
+        }
+      });
+
+      box.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - lastPointerPos.x;
+        const dy = e.clientY - lastPointerPos.y;
+        lastPointerPos = { x: e.clientX, y: e.clientY };
+
+        yaw += dx * 0.011;
+        pitch = Math.max(-0.55, Math.min(0.55, pitch + dy * 0.008));
+        velYaw = dx * 0.0055;
+        velPitch = dy * 0.003;
+      });
+
+      function endPointer(e) {
+        if (!dragging) return;
+        dragging = false;
+        const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+        if (dist < 14 && !firstTouchTriggeredOnDown) {
+          const { px, py, nx, ny } = getCanvasCoords(e);
+          triggerColorSwitch(!isBlue, nx, ny, px, py);
+        }
+      }
+
+      box.addEventListener("pointerup", endPointer);
+      box.addEventListener("pointercancel", () => { dragging = false; });
+
+      // Light vector (normalized)
+      const lx = -0.42, ly = 0.62, lz = 0.66;
+      const lLen = Math.hypot(lx, ly, lz);
+      const light = [lx / lLen, ly / lLen, lz / lLen];
+
+      const startTime = performance.now();
+
+      function animate(now) {
+        const elapsed = (now - startTime) * 0.001;
+
+        // Smooth bloom-in entrance
+        const introT = Math.min(1, elapsed / 1.35);
+        const easeOut = 1 - Math.pow(1 - introT, 3);
+
+        // Gentle heartbeat (lub-dub)
+        const beatPhase = (elapsed * 1.15) % 1.0;
+        const lub = Math.exp(-Math.pow((beatPhase - 0.14) / 0.055, 2)) * 0.042;
+        const dub = Math.exp(-Math.pow((beatPhase - 0.28) / 0.065, 2)) * 0.025;
+        const heartScale = (0.97 + lub + dub) * (0.15 + 0.85 * easeOut);
+
+        // Smooth auto-rotation + drag inertia
+        if (!dragging) {
+          yaw += 0.0065 + velYaw;
+          pitch += velPitch;
+          velYaw *= 0.93;
+          velPitch *= 0.9;
+          pitch *= 0.985;
+        }
+
+        // Update color wave ripple
+        if (rippleActive) {
+          rippleRadius += 0.042;
+          if (rippleRadius >= 1.75) {
+            rippleActive = false;
+            globalBlue = rippleTargetBlue;
+          }
+        } else {
+          globalBlue += ((isBlue ? 1 : 0) - globalBlue) * 0.08;
+        }
+
+        ctx.clearRect(0, 0, width, height);
+        ctx.font = `600 ${fontSize}px "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, "Courier New", monospace`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        const cy = Math.cos(yaw), sy = Math.sin(yaw);
+        const cp = Math.cos(pitch), sp = Math.sin(pitch);
+
+        const charW = fontSize * 0.62;
+        const charH = fontSize * 1.08;
+        const gridW = (cols - 1) * charW;
+        const gridH = (rows - 1) * charH;
+        const offsetX = (width - gridW) * 0.5;
+        const offsetY = (height - gridH) * 0.5;
+
+        const invScale = 1.0 / Math.max(0.08, heartScale);
+        // Heart visual aspect mapping
+        const aspectX = (gridW / gridH) * 1.24;
+        const rangeY = 1.28;
+
+        for (let r = 0; r < rows; r++) {
+          const nyNorm = r / (rows - 1);
+          const screenY = offsetY + r * charH;
+          const ys = (0.5 - nyNorm) * 2.0 * rangeY + 0.07;
+
+          for (let c = 0; c < cols; c++) {
+            const nxNorm = c / (cols - 1);
+            const screenX = offsetX + c * charW;
+            const xs = (nxNorm - 0.5) * 2.0 * aspectX;
+
+            // Fast bounding-sphere check in unrotated screen plane
+            const r2 = (xs * xs + ys * ys) * invScale * invScale;
+            if (r2 > 2.25) continue;
+
+            // Raymarch along Z from front (1.55) to back (-1.55)
+            const zBound = Math.sqrt(Math.max(0.01, 2.25 - r2)) * heartScale;
+            let t = Math.min(1.55, zBound);
+            const tEnd = -t;
+            const step = 0.095;
+            let hit = false;
+            let prevT = t;
+            let hitX = 0, hitY = 0, hitZ = 0;
+
+            while (t >= tEnd) {
+              const persp = 1.0 - t * 0.07;
+              const px = xs * persp * invScale;
+              const py = ys * persp * invScale;
+              const pz = t * invScale;
+
+              // Inverse rotate by pitch (X) then yaw (Y)
+              const y1 = py * cp - pz * sp;
+              const z1 = py * sp + pz * cp;
+              const x2 = px * cy - z1 * sy;
+              const z2 = px * sy + z1 * cy;
+
+              const val = heartF(x2, y1, z2);
+              if (val <= 0.0) {
+                // Binary search refinement for crisp smooth normals
+                let lo = prevT;
+                let hi = t;
+                for (let k = 0; k < 4; k++) {
+                  const mid = 0.5 * (lo + hi);
+                  const mp = 1.0 - mid * 0.07;
+                  const mpx = xs * mp * invScale;
+                  const mpy = ys * mp * invScale;
+                  const mpz = mid * invScale;
+                  const my1 = mpy * cp - mpz * sp;
+                  const mz1 = mpy * sp + mpz * cp;
+                  const mx2 = mpx * cy - mz1 * sy;
+                  const mz2 = mpx * sy + mz1 * cy;
+                  if (heartF(mx2, my1, mz2) <= 0.0) {
+                    hi = mid;
+                    hitX = mx2; hitY = my1; hitZ = mz2;
+                  } else {
+                    lo = mid;
+                  }
+                }
+                if (hitX === 0 && hitY === 0 && hitZ === 0) {
+                  hitX = x2; hitY = y1; hitZ = z2;
+                }
+                hit = true;
+                break;
+              }
+              prevT = t;
+              t -= step;
+            }
+
+            if (!hit) continue;
+
+            // Compute analytical normal in object space, then rotate back to view space
+            const [onx, ony, onz] = heartNormal(hitX, hitY, hitZ);
+            // Forward rotate by yaw (Y) then pitch (X)
+            const nx1 = onx * cy + onz * sy;
+            const nz1 = -onx * sy + onz * cy;
+            const ny2 = ony * cp + nz1 * sp;
+            const nz2 = -ony * sp + nz1 * cp;
+
+            // Diffuse + rim + specular shading
+            const diff = Math.max(0.0, nx1 * light[0] + ny2 * light[1] + nz2 * light[2]);
+            const rim = Math.pow(1.0 - Math.max(0.0, Math.abs(nz2)), 2.2) * 0.42;
+            // Half-vector specular
+            const hx = light[0], hy = light[1], hz = light[2] + 1.0;
+            const hLen = Math.hypot(hx, hy, hz);
+            const spec = Math.pow(Math.max(0.0, (nx1 * hx + ny2 * hy + nz2 * hz) / hLen), 14.0) * 0.48;
+
+            const lum = Math.min(1.0, 0.14 + diff * 0.68 + rim + spec);
+
+            // Compute per-cell blueMix with expanding touch wave
+            let cellBlue = globalBlue;
+            let waveBoost = 0;
+            if (rippleActive) {
+              const d = Math.hypot(nxNorm - rippleOrigin.x, nyNorm - rippleOrigin.y);
+              const edge = (rippleRadius - d) / 0.24;
+              const mixT = Math.max(0, Math.min(1, edge));
+              cellBlue = lerp(prevBlueBase, rippleTargetBlue, mixT);
+              // Luminous shockwave crest right on the transition ring
+              const ringDist = Math.abs(d - rippleRadius + 0.08);
+              if (ringDist < 0.11) {
+                waveBoost = (1 - ringDist / 0.11) * 0.35;
+              }
+            }
+
+            const finalLum = Math.min(1.0, lum + waveBoost);
+            const ch = wordStream[(c + r * 3) % streamLen];
+
+            ctx.fillStyle = samplePalette(finalLum, cellBlue);
+            ctx.fillText(ch, screenX, screenY);
+          }
+        }
+
+        // Draw floating touch sparkles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vx *= 0.96;
+          p.vy *= 0.96;
+          p.life -= p.decay;
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+          ctx.fillStyle = p.blue
+            ? `rgba(110, 225, 255, ${p.life * 0.85})`
+            : `rgba(255, 130, 185, ${p.life * 0.85})`;
+          ctx.fill();
+        }
+
+        // Copy main canvas into low-res glow canvas for crisp neon bloom
+        gctx.clearRect(0, 0, glowCanvas.width, glowCanvas.height);
+        gctx.drawImage(canvas, 0, 0, glowCanvas.width, glowCanvas.height);
+
+        requestAnimationFrame(animate);
+      }
+
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>

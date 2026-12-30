@@ -4,19 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
-  <meta name="theme-color" content="#000000" />
-  <meta property="og:title" content="для тебя" />
-  <meta property="og:description" content="♡" />
-  <title>для тебя</title>
+  <meta name="theme-color" content="#03030a" />
+  <meta property="og:title" content="для тебя ✦" />
+  <meta property="og:description" content="коснись экрана" />
+  <title>для тебя ✦</title>
   <style>
     :root {
-      --bg: #000000;
-      --card-bg: rgba(20, 20, 25, 0.92);
-      --card-border: rgba(255, 255, 255, 0.09);
-      --text-main: #f0eff5;
-      --text-muted: rgba(255, 255, 255, 0.38);
-      --accent: #ff3b82;
-      --accent-glow: rgba(255, 45, 118, 0.28);
+      --text: rgba(245, 247, 255, 0.94);
+      --muted: rgba(220, 232, 255, 0.52);
+      --glass: rgba(14, 18, 34, 0.52);
+      --glass-border: rgba(140, 200, 255, 0.16);
+      --accent: #4cc9ff;
     }
 
     * {
@@ -31,800 +29,1538 @@
     html, body {
       width: 100%;
       height: 100%;
-      background: var(--bg);
-      color: var(--text-main);
+      background: #020308;
+      color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
       overflow: hidden;
       overscroll-behavior: none;
-    }
-
-    .app {
-      position: relative;
-      width: 100%;
-      height: 100dvh;
-      max-width: 520px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: max(22px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
-    }
-
-    /* Soft ambient backdrop glow behind the heart */
-    .ambient-glow {
-      position: fixed;
-      top: 46%;
-      left: 50%;
-      width: min(82vw, 380px);
-      height: min(82vw, 380px);
-      transform: translate(-50%, -50%);
-      border-radius: 50%;
-      pointer-events: none;
-      background: radial-gradient(circle, rgba(255, 36, 110, 0.22) 0%, rgba(180, 16, 75, 0.08) 42%, rgba(0, 0, 0, 0) 72%);
-      transition: background 0.9s ease, opacity 0.9s ease;
-      z-index: 0;
-    }
-
-    body.is-blue .ambient-glow {
-      background: radial-gradient(circle, rgba(30, 160, 255, 0.26) 0%, rgba(18, 90, 220, 0.10) 44%, rgba(0, 0, 0, 0) 72%);
-    }
-
-    /* Top typewriter title */
-    .header {
-      position: relative;
-      z-index: 2;
-      padding-top: 8px;
-      min-height: 44px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: clamp(22px, 6vw, 28px);
-      font-weight: 300;
-      letter-spacing: 0.04em;
-      color: rgba(246, 244, 252, 0.92);
-      text-shadow: 0 0 18px rgba(255, 255, 255, 0.12);
-    }
-
-    .cursor {
-      display: inline-block;
-      width: 1.5px;
-      height: 1.05em;
-      margin-left: 3px;
-      background: rgba(255, 255, 255, 0.85);
-      box-shadow: 0 0 8px rgba(255, 110, 165, 0.7);
-      animation: blink 1.05s steps(1, end) infinite;
-      transition: box-shadow 0.6s ease, background 0.6s ease;
-    }
-
-    body.is-blue .cursor {
-      background: #dff6ff;
-      box-shadow: 0 0 10px rgba(56, 200, 255, 0.9);
-    }
-
-    @keyframes blink {
-      0%, 49% { opacity: 1; }
-      50%, 100% { opacity: 0; }
-    }
-
-    /* Center 3D ASCII Heart Stage */
-    .stage-wrap {
-      position: relative;
-      z-index: 2;
-      flex: 1;
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 0;
-    }
-
-    .canvas-box {
-      position: relative;
-      width: min(94vw, 440px);
-      height: min(50dvh, 410px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
       touch-action: none;
     }
 
-    #glowCanvas,
-    #heartCanvas {
-      position: absolute;
+    #scene {
+      position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       display: block;
-    }
-
-    #glowCanvas {
-      filter: blur(11px) saturate(1.45);
-      opacity: 0.78;
-      pointer-events: none;
-    }
-
-    #heartCanvas {
       z-index: 1;
+      touch-action: none;
     }
 
-    .hint {
-      margin-top: 2px;
-      font-size: 12px;
-      letter-spacing: 0.14em;
-      text-transform: lowercase;
-      color: rgba(255, 255, 255, 0.34);
-      transition: opacity 0.7s ease, transform 0.7s ease;
-      animation: pulseHint 2.6s ease-in-out infinite;
+    /* Fullscreen flash for supernova */
+    .flash-overlay {
+      position: fixed;
+      inset: 0;
       pointer-events: none;
+      z-index: 6;
+      opacity: 0;
+      background: radial-gradient(circle at 50% 50%, #ffffff 0%, #8be8ff 35%, rgba(20, 90, 255, 0.3) 72%, rgba(0, 0, 0, 0) 100%);
+      transition: opacity 1.15s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .hint.hidden {
-      opacity: 0 !important;
-      transform: translateY(4px);
-      animation: none;
+    .flash-overlay.boom {
+      transition: none;
+      opacity: 0.92;
     }
 
-    @keyframes pulseHint {
-      0%, 100% { opacity: 0.24; }
-      50% { opacity: 0.56; }
-    }
-
-    /* Bottom macOS-style Code Window */
-    .code-card {
-      position: relative;
-      z-index: 3;
-      width: 100%;
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, border-color 0.7s ease;
-    }
-
-    body.is-blue .code-card {
-      border-color: rgba(70, 185, 255, 0.2);
-    }
-
-    .code-card.closed {
-      display: none;
-    }
-
-    .code-header {
+    /* HUD Layer */
+    .hud {
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 11px 14px;
-      background: rgba(255, 255, 255, 0.025);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      padding: max(18px, env(safe-area-inset-top)) 18px max(22px, env(safe-area-inset-bottom));
     }
 
-    .code-left {
+    /* Top Bar */
+    .top-bar {
+      width: 100%;
+      max-width: 480px;
       display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      position: relative;
+      min-height: 44px;
+    }
+
+    .icon-btn {
+      pointer-events: auto;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(12, 16, 28, 0.48);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: rgba(240, 245, 255, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.25s ease, opacity 0.4s ease, border-color 0.3s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.9);
+      background: rgba(70, 170, 255, 0.22);
+    }
+
+    .icon-btn.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.85);
+    }
+
+    .title-block {
+      position: absolute;
+      left: 50%;
+      top: 4px;
+      transform: translateX(-50%);
+      text-align: center;
+      width: 72%;
+      pointer-events: none;
+    }
+
+    .title-text {
+      font-size: clamp(20px, 5.6vw, 27px);
+      font-weight: 300;
+      letter-spacing: 0.06em;
+      color: rgba(248, 250, 255, 0.95);
+      text-shadow: 0 0 22px rgba(120, 200, 255, 0.45);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+      min-height: 1.3em;
+    }
+
+    .title-text.fade {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+
+    .progress-pill {
+      margin: 8px auto 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: rgba(12, 20, 40, 0.56);
+      border: 1px solid rgba(90, 200, 255, 0.24);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      color: #8ee5ff;
+      box-shadow: 0 0 18px rgba(45, 170, 255, 0.2);
+      opacity: 0;
+      transform: translateY(-6px) scale(0.95);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .progress-pill.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .progress-dots {
+      display: inline-flex;
+      gap: 5px;
+    }
+
+    .p-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(140, 215, 255, 0.22);
+      transition: background 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+    }
+
+    .p-dot.lit {
+      background: #66e4ff;
+      box-shadow: 0 0 9px #45d0ff;
+      transform: scale(1.25);
+    }
+
+    /* Bottom prompt & sandbox dock */
+    .bottom-area {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
       align-items: center;
       gap: 12px;
     }
 
-    .dots {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-    }
-    .dot.red { background: #ff5f56; }
-    .dot.yellow { background: #ffbd2e; }
-    .dot.green { background: #27c93f; }
-
-    .filename {
-      font-family: "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, "Courier New", monospace;
+    .hint-text {
       font-size: 13px;
-      color: rgba(255, 255, 255, 0.54);
-      letter-spacing: 0.01em;
+      font-weight: 400;
+      letter-spacing: 0.16em;
+      text-transform: lowercase;
+      color: rgba(235, 243, 255, 0.68);
+      text-shadow: 0 0 14px rgba(100, 195, 255, 0.35);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      animation: breathe 2.5s ease-in-out infinite;
+      text-align: center;
     }
 
-    .close-btn {
-      background: none;
-      border: none;
-      color: rgba(255, 255, 255, 0.42);
-      font-size: 18px;
-      line-height: 1;
-      padding: 2px 6px;
-      cursor: pointer;
-      border-radius: 6px;
-      transition: color 0.2s ease, background 0.2s ease;
+    .hint-text.hidden {
+      opacity: 0 !important;
+      transform: translateY(6px);
+      animation: none;
     }
 
-    .close-btn:active {
-      color: #ffffff;
-      background: rgba(255, 255, 255, 0.08);
+    @keyframes breathe {
+      0%, 100% { opacity: 0.36; }
+      50% { opacity: 0.88; }
     }
 
-    .code-body {
-      padding: 12px 14px 14px;
-      font-family: "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, "Courier New", monospace;
-      font-size: clamp(11px, 3vw, 13px);
-      line-height: 1.58;
-      overflow-x: auto;
-      white-space: pre;
-      scrollbar-width: none;
-    }
-
-    .code-body::-webkit-scrollbar {
-      display: none;
-    }
-
-    .code-line {
-      display: flex;
-      align-items: baseline;
-      border-radius: 4px;
-      transition: background 0.45s ease;
-    }
-
-    .code-line.flash {
-      background: rgba(56, 195, 255, 0.14);
-    }
-
-    .code-line.flash-pink {
-      background: rgba(255, 65, 135, 0.14);
-    }
-
-    .ln {
-      display: inline-block;
-      width: 24px;
-      flex-shrink: 0;
-      color: rgba(255, 255, 255, 0.24);
-      text-align: right;
-      margin-right: 14px;
-      font-size: 0.92em;
-    }
-
-    .kw { color: #d58cff; }
-    .fn { color: #82b4ff; }
-    .var { color: #e2e6f0; }
-    .op { color: #89ddff; }
-    .num { color: #f7c66d; }
-    .str-pink { color: #ff6fa5; transition: color 0.5s ease; }
-    .str-blue { color: #48d5ff; transition: color 0.5s ease; }
-
-    /* Pill to reopen code window if user closes it */
-    .reopen-pill {
-      position: relative;
-      z-index: 3;
-      display: none;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 14px;
-      border-radius: 999px;
-      background: rgba(24, 24, 30, 0.88);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: rgba(255, 255, 255, 0.65);
+    /* Charge readout during Phase 4 */
+    .charge-label {
       font-family: "SF Mono", Menlo, Consolas, monospace;
-      font-size: 12px;
-      cursor: pointer;
+      font-size: 13px;
+      letter-spacing: 0.18em;
+      color: #82e6ff;
+      text-shadow: 0 0 12px rgba(60, 200, 255, 0.8);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      height: 18px;
     }
 
-    .reopen-pill.visible {
-      display: inline-flex;
+    .charge-label.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Sandbox Dock */
+    .dock {
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 22px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      opacity: 0;
+      transform: translateY(22px) scale(0.95);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .dock.visible {
+      pointer-events: auto;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .dock-btn {
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(255, 255, 255, 0.045);
+      color: rgba(242, 247, 255, 0.9);
+      border-radius: 15px;
+      padding: 9px 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.16s ease, border-color 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .dock-btn:active {
+      transform: scale(0.92);
+      background: rgba(100, 200, 255, 0.2);
+      border-color: rgba(120, 215, 255, 0.45);
+    }
+
+    .dock-btn .ico {
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    .color-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #38c6ff;
+      box-shadow: 0 0 10px #38c6ff;
+      transition: background 0.4s ease, box-shadow 0.4s ease;
     }
   </style>
 </head>
 <body>
-  <div class="ambient-glow"></div>
+  <canvas id="scene"></canvas>
+  <div class="flash-overlay" id="flashOverlay"></div>
 
-  <main class="app">
-    <header class="header">
-      <span id="typedText"></span><span class="cursor"></span>
-    </header>
-
-    <section class="stage-wrap">
-      <div class="canvas-box" id="canvasBox" aria-label="Интерактивное 3D сердце">
-        <canvas id="glowCanvas"></canvas>
-        <canvas id="heartCanvas"></canvas>
-      </div>
-      <div class="hint" id="hint">коснись сердечка</div>
-    </section>
-
-    <section class="code-card" id="codeCard">
-      <div class="code-header">
-        <div class="code-left">
-          <div class="dots">
-            <span class="dot red"></span>
-            <span class="dot yellow"></span>
-            <span class="dot green"></span>
+  <div class="hud">
+    <div class="top-bar">
+      <button class="icon-btn hidden" id="replayBtn" aria-label="Сначала" title="Сначала">↺</button>
+      <div class="title-block">
+        <div class="title-text" id="titleText">для тебя</div>
+        <div class="progress-pill" id="progressPill">
+          <div class="progress-dots" id="progressDots">
+            <span class="p-dot"></span>
+            <span class="p-dot"></span>
+            <span class="p-dot"></span>
+            <span class="p-dot"></span>
+            <span class="p-dot"></span>
           </div>
-          <span class="filename">heart.py — main()</span>
+          <span id="progressCount">0/5</span>
         </div>
-        <button class="close-btn" id="closeCode" aria-label="Свернуть код">&times;</button>
       </div>
-      <div class="code-body" id="codeBody">
-        <div class="code-line"><span class="ln">8</span><span><span class="kw">def</span> <span class="fn">heart</span>(<span class="var">x</span>, <span class="var">y</span>, <span class="var">z</span>, <span class="var">beat</span>):</span></div>
-        <div class="code-line"><span class="ln">9</span><span>    <span class="var">a</span> <span class="op">=</span> (<span class="var">x</span><span class="op">*</span><span class="var">x</span> <span class="op">+</span> <span class="num">2.25</span><span class="op">*</span><span class="var">z</span><span class="op">*</span><span class="var">z</span> <span class="op">+</span> <span class="var">y</span><span class="op">*</span><span class="var">y</span> <span class="op">-</span> <span class="num">1</span>) <span class="op">**</span> <span class="num">3</span></span></div>
-        <div class="code-line"><span class="ln">10</span><span>    <span class="kw">return</span> <span class="var">a</span> <span class="op">-</span> (<span class="var">x</span><span class="op">*</span><span class="var">x</span> <span class="op">+</span> <span class="num">0.11</span><span class="op">*</span><span class="var">z</span><span class="op">*</span><span class="var">z</span>) <span class="op">*</span> (<span class="var">y</span> <span class="op">**</span> <span class="num">3</span>)</span></div>
-        <div class="code-line"><span class="ln">11</span><span></span></div>
-        <div class="code-line"><span class="ln">12</span><span><span class="kw">def</span> <span class="fn">shade</span>(<span class="var">normal</span>, <span class="var">light</span><span class="op">=</span>(<span class="num">-0.45</span>, <span class="num">0.70</span>, <span class="num">0.55</span>)):</span></div>
-        <div class="code-line"><span class="ln">13</span><span>    <span class="var">diffuse</span> <span class="op">=</span> <span class="fn">max</span>(<span class="num">0.0</span>, <span class="fn">dot</span>(<span class="var">normal</span>, <span class="var">light</span>))</span></div>
-        <div class="code-line" id="paletteLine"><span class="ln">14</span><span>    <span class="var">color</span> <span class="op">=</span> <span id="paletteVal" class="str-pink">"crimson"</span>  <span style="color:rgba(255,255,255,0.28)"># on_touch -&gt; blue</span></span></div>
-      </div>
-    </section>
+      <button class="icon-btn" id="soundBtn" aria-label="Звук" title="Звук">♪</button>
+    </div>
 
-    <button class="reopen-pill" id="reopenCode">&lt;/&gt; heart.py</button>
-  </main>
+    <div class="bottom-area">
+      <div class="charge-label" id="chargeLabel">0%</div>
+      <div class="hint-text" id="hintText">проведи пальцем по экрану</div>
+      <div class="dock" id="dock">
+        <button class="dock-btn" id="shapeBtn">
+          <span class="ico" id="shapeIco">♡</span>
+          <span id="shapeName">сердце</span>
+        </button>
+        <button class="dock-btn" id="colorBtn">
+          <span class="color-swatch" id="colorSwatch"></span>
+          <span id="colorName">синий</span>
+        </button>
+        <button class="dock-btn" id="boomBtn">
+          <span class="ico">✦</span>
+          <span>взрыв</span>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <script>
     (() => {
-      // 1. Typewriter header ("для тебя:")
-      const phraseTitle = "для тебя:";
-      const typedEl = document.getElementById("typedText");
-      let charIdx = 0;
-      function typeNext() {
-        if (charIdx <= phraseTitle.length) {
-          typedEl.textContent = phraseTitle.slice(0, charIdx);
-          charIdx++;
-          setTimeout(typeNext, 95 + Math.random() * 55);
+      const canvas = document.getElementById("scene");
+      const ctx = canvas.getContext("2d", { alpha: false });
+      const flashOverlay = document.getElementById("flashOverlay");
+      const titleText = document.getElementById("titleText");
+      const hintText = document.getElementById("hintText");
+      const progressPill = document.getElementById("progressPill");
+      const progressDots = Array.from(document.querySelectorAll(".p-dot"));
+      const progressCount = document.getElementById("progressCount");
+      const chargeLabel = document.getElementById("chargeLabel");
+      const dock = document.getElementById("dock");
+      const replayBtn = document.getElementById("replayBtn");
+      const soundBtn = document.getElementById("soundBtn");
+      const shapeBtn = document.getElementById("shapeBtn");
+      const shapeIco = document.getElementById("shapeIco");
+      const shapeName = document.getElementById("shapeName");
+      const colorBtn = document.getElementById("colorBtn");
+      const colorSwatch = document.getElementById("colorSwatch");
+      const colorName = document.getElementById("colorName");
+      const boomBtn = document.getElementById("boomBtn");
+
+      // ============================================================
+      // 1. PROCEDURAL DREAMY WEB AUDIO SYNTH (zero external files!)
+      // ============================================================
+      let audioCtx = null;
+      let soundEnabled = true;
+
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        try {
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            audioCtx = new AC();
+          }
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume();
+          }
+          return audioCtx;
+        } catch (_) {
+          return null;
         }
       }
-      setTimeout(typeNext, 260);
 
-      // 2. Code card toggle
-      const codeCard = document.getElementById("codeCard");
-      const closeCode = document.getElementById("closeCode");
-      const reopenCode = document.getElementById("reopenCode");
-      const paletteLine = document.getElementById("paletteLine");
-      const paletteVal = document.getElementById("paletteVal");
-      const hintEl = document.getElementById("hint");
+      function playChime(freq, duration = 0.85, vol = 0.08, type = "sine") {
+        const ac = ensureAudio();
+        if (!ac) return;
+        try {
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const osc2 = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = type;
+          osc2.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now);
+          osc2.frequency.setValueAtTime(freq * 2, now);
 
-      closeCode.addEventListener("click", () => {
-        codeCard.classList.add("closed");
-        reopenCode.classList.add("visible");
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(vol, now + 0.018);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          const gain2 = ac.createGain();
+          gain2.gain.setValueAtTime(vol * 0.22, now);
+          gain2.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.65);
+
+          osc.connect(gain);
+          osc2.connect(gain2);
+          gain2.connect(gain);
+          gain.connect(ac.destination);
+
+          osc.start(now);
+          osc2.start(now);
+          osc.stop(now + duration + 0.05);
+          osc2.stop(now + duration + 0.05);
+        } catch (_) {}
+      }
+
+      function playChord(freqs, duration = 1.6, vol = 0.055) {
+        freqs.forEach((f, idx) => {
+          setTimeout(() => playChime(f, duration, vol, "sine"), idx * 45);
+        });
+      }
+
+      function vibrate(pattern) {
+        try {
+          if (navigator.vibrate) navigator.vibrate(pattern);
+        } catch (_) {}
+      }
+
+      soundBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        soundEnabled = !soundEnabled;
+        soundBtn.textContent = soundEnabled ? "♪" : "✕";
+        soundBtn.style.opacity = soundEnabled ? "1" : "0.45";
+        if (soundEnabled) playChime(587.33, 0.5, 0.06);
       });
-      reopenCode.addEventListener("click", () => {
-        reopenCode.classList.remove("visible");
-        codeCard.classList.remove("closed");
-      });
 
-      // 3. 3D Shaded ASCII Heart Renderer
-      const box = document.getElementById("canvasBox");
-      const canvas = document.getElementById("heartCanvas");
-      const glowCanvas = document.getElementById("glowCanvas");
-      const ctx = canvas.getContext("2d");
-      const gctx = glowCanvas.getContext("2d");
+      // ============================================================
+      // 2. PRE-RENDERED VOLUMETRIC GLOW SPRITES (60 FPS MAGIC!)
+      // ============================================================
+      const PALETTES = [
+        {
+          id: "crimson",
+          name: "алый",
+          swatch: "#ff3878",
+          bgInner: [88, 12, 46],
+          bgMid: [28, 6, 22],
+          colors: [
+            [255, 45, 118],
+            [255, 96, 160],
+            [255, 180, 215],
+            [205, 32, 140]
+          ]
+        },
+        {
+          id: "blue",
+          name: "синий",
+          swatch: "#35c8ff",
+          bgInner: [10, 48, 108],
+          bgMid: [5, 16, 44],
+          colors: [
+            [22, 145, 255],
+            [68, 216, 255],
+            [175, 242, 255],
+            [52, 92, 255]
+          ]
+        },
+        {
+          id: "aurora",
+          name: "аврора",
+          swatch: "#a86bff",
+          bgInner: [46, 20, 96],
+          bgMid: [12, 14, 42],
+          colors: [
+            [155, 78, 255],
+            [56, 228, 255],
+            [222, 168, 255],
+            [66, 130, 255]
+          ]
+        },
+        {
+          id: "gold",
+          name: "золото",
+          swatch: "#ffbe55",
+          bgInner: [86, 44, 12],
+          bgMid: [28, 14, 8],
+          colors: [
+            [255, 152, 42],
+            [255, 212, 108],
+            [255, 244, 204],
+            [255, 96, 78]
+          ]
+        }
+      ];
 
-      // Repeating word pattern forming the heart
-      const wordStream = "для*тебя:для:тебя*";
-      const streamLen = wordStream.length;
+      function makeGlowSprite(r, g, b) {
+        const s = 48;
+        const c = document.createElement("canvas");
+        c.width = s;
+        c.height = s;
+        const gctx = c.getContext("2d");
+        const cx = s / 2;
+        const grad = gctx.createRadialGradient(cx, cx, 0, cx, cx, cx);
+        grad.addColorStop(0.0, "rgba(255, 255, 255, 1.0)");
+        grad.addColorStop(0.16, `rgba(${Math.min(255, r + 90)}, ${Math.min(255, g + 90)}, ${Math.min(255, b + 90)}, 0.95)`);
+        grad.addColorStop(0.42, `rgba(${r}, ${g}, ${b}, 0.48)`);
+        grad.addColorStop(0.75, `rgba(${r}, ${g}, ${b}, 0.10)`);
+        grad.addColorStop(1.0, `rgba(${r}, ${g}, ${b}, 0.0)`);
+        gctx.fillStyle = grad;
+        gctx.fillRect(0, 0, s, s);
+        return c;
+      }
 
-      let width = 360;
-      let height = 360;
-      let dpr = Math.min(window.devicePixelRatio || 1, 2);
-      let cols = 48;
-      let rows = 28;
-      let fontSize = 13;
+      const SPRITES = PALETTES.map(p => p.colors.map(rgb => makeGlowSprite(rgb[0], rgb[1], rgb[2])));
+      const WHITE_SPRITE = makeGlowSprite(210, 242, 255);
+
+      // ============================================================
+      // 3. CANVAS & VIEWPORT SIZING
+      // ============================================================
+      let W = window.innerWidth;
+      let H = window.innerHeight;
+      let DPR = Math.min(window.devicePixelRatio || 1, 2);
 
       function resize() {
-        const rect = box.getBoundingClientRect();
-        width = Math.max(260, Math.floor(rect.width));
-        height = Math.max(240, Math.floor(rect.height));
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-        canvas.width = Math.floor(width * dpr);
-        canvas.height = Math.floor(height * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-        // Low-res glow canvas for ultra-fast GPU-accelerated neon bloom
-        glowCanvas.width = Math.max(120, Math.floor(width * 0.45));
-        glowCanvas.height = Math.max(120, Math.floor(height * 0.45));
-
-        const minSide = Math.min(width, height);
-        fontSize = Math.max(10, Math.min(14, Math.round(minSide / 29)));
-        const charW = fontSize * 0.62;
-        const charH = fontSize * 1.08;
-        cols = Math.min(54, Math.max(36, Math.floor((width * 0.94) / charW)));
-        rows = Math.min(32, Math.max(22, Math.floor((height * 0.92) / charH)));
+        W = window.innerWidth;
+        H = window.innerHeight;
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(W * DPR);
+        canvas.height = Math.floor(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       }
       resize();
       window.addEventListener("resize", resize);
 
-      // Taubin 3D heart implicit function: F(x, y, z) <= 0 is inside
-      function heartF(x, y, z) {
-        const yy = y * 1.05;
-        const x2 = x * x;
-        const y2 = yy * yy;
-        const z2 = z * z;
-        const a = x2 + 2.25 * z2 + y2 - 1.0;
-        return a * a * a - (x2 + 0.1125 * z2) * (y2 * yy);
+      // ============================================================
+      // 4. 3D SHAPE GENERATORS (1,200 Volumetric Particles)
+      // ============================================================
+      const PARTICLE_COUNT = 1180;
+      const SHAPES_META = [
+        { ico: "♡", name: "сердце" },
+        { ico: "🪐", name: "сатурн" },
+        { ico: "✦", name: "галактика" },
+        { ico: "∞", name: "вечность" }
+      ];
+
+      function taubinHeartF(x, y, z) {
+        const a = x * x + 2.25 * z * z + y * y - 1.0;
+        return a * a * a - (x * x + 0.1125 * z * z) * (y * y * y);
       }
 
-      // Analytical gradient for exact 3D surface normals
-      function heartNormal(x, y, z) {
-        const yy = y * 1.05;
-        const x2 = x * x;
-        const y2 = yy * yy;
-        const z2 = z * z;
-        const a = x2 + 2.25 * z2 + y2 - 1.0;
-        const a2_3 = 3.0 * a * a;
-        const y3 = y2 * yy;
+      function generateShapes(count) {
+        const heart = new Float32Array(count * 3);
+        const saturn = new Float32Array(count * 3);
+        const galaxy = new Float32Array(count * 3);
+        const infinity = new Float32Array(count * 3);
+        const isRingFlag = new Uint8Array(count);
 
-        const nx = a2_3 * (2.0 * x) - (2.0 * x) * y3;
-        const ny = (a2_3 * (2.0 * yy) - (x2 + 0.1125 * z2) * (3.0 * y2)) * 1.05;
-        const nz = a2_3 * (4.5 * z) - (0.225 * z) * y3;
+        const goldenAngle = Math.PI * (1 + Math.sqrt(5));
 
-        const len = Math.hypot(nx, ny, nz) || 1.0;
-        return [nx / len, ny / len, nz / len];
-      }
+        // 1) HEART: 820 surface shell + 160 pulsing inner core + 200 orbital stardust halo
+        const shellN = 820;
+        const coreN = 160;
+        const haloN = count - shellN - coreN;
 
-      // Color palettes: Pink-Crimson (0) -> Electric Neon Blue (1)
-      function lerp(a, b, t) { return a + (b - a) * t; }
-
-      function samplePalette(lum, blueMix) {
-        // lum in [0, 1]
-        // Crimson / magenta-pink stops (matching reference glow)
-        let pr, pg, pb;
-        if (lum < 0.45) {
-          const t = lum / 0.45;
-          pr = lerp(58, 225, t);
-          pg = lerp(6, 22, t);
-          pb = lerp(24, 96, t);
-        } else if (lum < 0.82) {
-          const t = (lum - 0.45) / 0.37;
-          pr = lerp(225, 255, t);
-          pg = lerp(22, 118, t);
-          pb = lerp(96, 178, t);
-        } else {
-          const t = (lum - 0.82) / 0.18;
-          pr = lerp(255, 255, t);
-          pg = lerp(118, 236, t);
-          pb = lerp(178, 246, t);
-        }
-
-        // Electric sapphire -> vivid neon cyan-blue -> ice white
-        let br, bg, bb;
-        if (lum < 0.45) {
-          const t = lum / 0.45;
-          br = lerp(8, 18, t);
-          bg = lerp(22, 108, t);
-          bb = lerp(74, 245, t);
-        } else if (lum < 0.82) {
-          const t = (lum - 0.45) / 0.37;
-          br = lerp(18, 86, t);
-          bg = lerp(108, 212, t);
-          bb = lerp(245, 255, t);
-        } else {
-          const t = (lum - 0.82) / 0.18;
-          br = lerp(86, 228, t);
-          bg = lerp(212, 248, t);
-          bb = lerp(255, 255, t);
-        }
-
-        const r = Math.round(lerp(pr, br, blueMix));
-        const g = Math.round(lerp(pg, bg, blueMix));
-        const b = Math.round(lerp(pb, bb, blueMix));
-        return `rgb(${r},${g},${b})`;
-      }
-
-      // Interactive state
-      let isBlue = false;
-      let hasTouchedOnce = false;
-      let globalBlue = 0;         // Smooth 0..1 transition
-      let rippleActive = false;
-      let rippleOrigin = { x: 0.5, y: 0.5 };
-      let rippleRadius = 0;
-      let rippleTargetBlue = 0;
-      let prevBlueBase = 0;
-
-      // 3D rotation + drag inertia
-      let yaw = -0.22;
-      let pitch = 0.06;
-      let velYaw = 0;
-      let velPitch = 0;
-      let dragging = false;
-      let pointerDownPos = { x: 0, y: 0 };
-      let lastPointerPos = { x: 0, y: 0 };
-      let firstTouchTriggeredOnDown = false;
-
-      // Spark particles on touch
-      const particles = [];
-
-      function spawnParticles(px, py, toBlue) {
-        const count = 18;
         for (let i = 0; i < count; i++) {
-          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
-          const speed = 0.9 + Math.random() * 2.4;
-          particles.push({
-            x: px,
-            y: py,
-            vx: Math.cos(ang) * speed,
-            vy: Math.sin(ang) * speed - 0.5,
+          let hx, hy, hz;
+          if (i < shellN) {
+            const phi = Math.acos(1 - (2 * (i + 0.5)) / shellN);
+            const theta = goldenAngle * i;
+            const dx = Math.sin(phi) * Math.cos(theta);
+            const dy = Math.cos(phi);
+            const dz = Math.sin(phi) * Math.sin(theta);
+
+            let lo = 0.0, hi = 1.85;
+            for (let k = 0; k < 15; k++) {
+              const mid = 0.5 * (lo + hi);
+              if (taubinHeartF(dx * mid, 0.12 + dy * mid, dz * mid) <= 0) lo = mid;
+              else hi = mid;
+            }
+            const jitter = 0.965 + Math.random() * 0.07;
+            hx = dx * lo * jitter * 1.12;
+            hy = -(0.12 + dy * lo) * jitter * 1.12; // flip Y for screen coords
+            hz = dz * lo * jitter * 1.12;
+          } else if (i < shellN + coreN) {
+            // Inner glowing heart core
+            const u = Math.random();
+            const phi = Math.acos(1 - 2 * Math.random());
+            const theta = Math.random() * Math.PI * 2;
+            const rad = Math.cbrt(u) * 0.62;
+            hx = Math.sin(phi) * Math.cos(theta) * rad;
+            hy = -Math.cos(phi) * rad * 0.92 - 0.08;
+            hz = Math.sin(phi) * Math.sin(theta) * rad * 0.62;
+          } else {
+            // Orbiting celestial ring around the heart
+            isRingFlag[i] = 1;
+            const idx = i - shellN - coreN;
+            const ang = (idx / haloN) * Math.PI * 2 + (Math.random() - 0.5) * 0.15;
+            const r = 1.46 + (Math.random() - 0.5) * 0.24;
+            const rx = Math.cos(ang) * r;
+            const ry = (Math.random() - 0.5) * 0.07;
+            const rz = Math.sin(ang) * r;
+            // Tilt ring gracefully
+            const tilt = 0.42;
+            hx = rx;
+            hy = ry * Math.cos(tilt) - rz * Math.sin(tilt) + 0.06;
+            hz = ry * Math.sin(tilt) + rz * Math.cos(tilt);
+          }
+          heart[i * 3] = hx;
+          heart[i * 3 + 1] = hy;
+          heart[i * 3 + 2] = hz;
+
+          // 2) SATURN: 600 planet sphere + 580 luminous rings
+          let sx, sy, sz;
+          if (i < 600) {
+            const phi = Math.acos(1 - (2 * (i + 0.5)) / 600);
+            const theta = goldenAngle * i;
+            const r = 0.72 * (0.98 + Math.random() * 0.04);
+            sx = Math.sin(phi) * Math.cos(theta) * r;
+            sy = Math.cos(phi) * r * 0.92;
+            sz = Math.sin(phi) * Math.sin(theta) * r;
+          } else {
+            const ang = Math.random() * Math.PI * 2;
+            // Inner & outer ring with Cassini gap
+            const outer = Math.random() > 0.42;
+            const r = outer
+              ? 1.38 + Math.random() * 0.48
+              : 0.95 + Math.random() * 0.30;
+            const rx = Math.cos(ang) * r;
+            const ry = (Math.random() - 0.5) * 0.045;
+            const rz = Math.sin(ang) * r;
+            const tilt = 0.46;
+            sx = rx;
+            sy = ry * Math.cos(tilt) - rz * Math.sin(tilt);
+            sz = ry * Math.sin(tilt) + rz * Math.cos(tilt);
+          }
+          saturn[i * 3] = sx;
+          saturn[i * 3 + 1] = sy;
+          saturn[i * 3 + 2] = sz;
+
+          // 3) GALAXY: 3-arm logarithmic spiral + glowing core
+          let gx, gy, gz;
+          if (i < 220) {
+            const r = Math.pow(Math.random(), 1.6) * 0.48;
+            const phi = Math.acos(1 - 2 * Math.random());
+            const th = Math.random() * Math.PI * 2;
+            gx = Math.sin(phi) * Math.cos(th) * r;
+            gy = Math.cos(phi) * r * 0.45;
+            gz = Math.sin(phi) * Math.sin(th) * r;
+          } else {
+            const arm = i % 3;
+            const t = Math.pow(Math.random(), 0.78);
+            const r = 0.25 + t * 1.58;
+            const spin = r * 2.55 + (arm * Math.PI * 2) / 3;
+            const spread = (Math.random() - 0.5) * (0.28 + t * 0.48);
+            const rx = Math.cos(spin + spread) * r;
+            const rz = Math.sin(spin + spread) * r;
+            const ry = (Math.random() - 0.5) * (0.22 * (1 - t * 0.72));
+            const tilt = 0.62;
+            gx = rx;
+            gy = ry * Math.cos(tilt) - rz * Math.sin(tilt);
+            gz = ry * Math.sin(tilt) + rz * Math.cos(tilt);
+          }
+          galaxy[i * 3] = gx;
+          galaxy[i * 3 + 1] = gy;
+          galaxy[i * 3 + 2] = gz;
+
+          // 4) INFINITY: Volumetric 3D twisted lemniscate ribbon
+          const u = (i / count) * Math.PI * 2;
+          const denom = 1 + Math.sin(u) * Math.sin(u);
+          const lx = (1.58 * Math.cos(u)) / denom;
+          const ly = (1.58 * Math.sin(u) * Math.cos(u)) / denom;
+          const lz = Math.sin(u * 2) * 0.34;
+          const tubeAng = Math.random() * Math.PI * 2;
+          const tubeR = 0.08 + Math.random() * 0.14;
+          infinity[i * 3] = lx + Math.cos(tubeAng) * tubeR * 0.7;
+          infinity[i * 3 + 1] = ly + Math.sin(tubeAng) * tubeR;
+          infinity[i * 3 + 2] = lz + Math.cos(tubeAng + u) * tubeR;
+        }
+
+        return { shapes: [heart, saturn, galaxy, infinity], isRingFlag };
+      }
+
+      const { shapes: SHAPES, isRingFlag } = generateShapes(PARTICLE_COUNT);
+
+      // ============================================================
+      // 5. PARTICLE, BACKGROUND STAR, METEOR & ORB STATE
+      // ============================================================
+      const particles = [];
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        // Start scattered in cosmic chaos
+        const ang = Math.random() * Math.PI * 2;
+        const rad = 0.6 + Math.random() * 2.4;
+        particles.push({
+          x: Math.cos(ang) * rad,
+          y: (Math.random() - 0.5) * 3.0,
+          z: Math.sin(ang) * rad,
+          vx: (Math.random() - 0.5) * 0.008,
+          vy: (Math.random() - 0.5) * 0.008,
+          vz: (Math.random() - 0.5) * 0.008,
+          size: 0.55 + Math.pow(Math.random(), 2.2) * 1.35,
+          colorIdx: i % 4,
+          phase: Math.random() * Math.PI * 2,
+          paletteIdx: 0,       // 0=crimson, 1=blue, 2=aurora, 3=gold
+          targetPalette: 0,
+          switchDelay: 0,
+          isRing: isRingFlag[i] === 1
+        });
+      }
+
+      // Background cosmic stars
+      const bgStars = Array.from({ length: 115 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        z: 0.25 + Math.random() * 0.85,
+        r: 0.6 + Math.random() * 1.6,
+        twinkle: Math.random() * Math.PI * 2,
+        speed: 1.2 + Math.random() * 2.4
+      }));
+
+      // Dynamic bursts, finger trails, shockwaves, meteors, light beams
+      const sparks = [];
+      const shockwaves = [];
+      const meteors = [];
+      const beams = [];
+      const collectOrbs = [];
+
+      // ============================================================
+      // 6. GAMEPLAY STATE MACHINE
+      // ============================================================
+      // Phases:
+      // 0 = CHAOS (swipe/tap to summon 3D heart)
+      // 1 = CRIMSON_HEART (tap heart to turn it electric blue!)
+      // 2 = CATCH_STARS (catch 5 glowing blue comet orbs)
+      // 3 = CHARGE_HOLD (press & hold heart to charge 0->100%)
+      // 4 = SANDBOX (supernova complete + full playground!)
+      let phase = 0;
+      let currentShape = 0;
+      let currentPalette = 0; // starts crimson, turns blue (1) on touch!
+      let bgRgb = [...PALETTES[0].bgInner];
+      let bgMidRgb = [...PALETTES[0].bgMid];
+
+      let chaosInteractTime = 0;
+      let caughtCount = 0;
+      let charge = 0;
+      let isHoldingHeart = false;
+      let lastChargeBeepStep = 0;
+      let ringReveal = 0; // 0..1 unlocked by catching stars
+
+      // 3D camera rotation & inertia
+      let rotY = -0.25;
+      let rotX = 0.08;
+      let velY = 0;
+      let velX = 0;
+
+      // Pointer tracking
+      let pointerDown = false;
+      let pointerPos = { x: W / 2, y: H / 2 };
+      let pointerDownPos = { x: 0, y: 0 };
+      let lastPointer = { x: 0, y: 0 };
+      let lastTrailTime = 0;
+      let lastTapTime = 0;
+
+      function setTitle(text) {
+        titleText.classList.add("fade");
+        setTimeout(() => {
+          titleText.textContent = text;
+          titleText.classList.remove("fade");
+        }, 280);
+      }
+
+      function setHint(text) {
+        if (!text) {
+          hintText.classList.add("hidden");
+          return;
+        }
+        hintText.classList.add("hidden");
+        setTimeout(() => {
+          hintText.textContent = text;
+          hintText.classList.remove("hidden");
+        }, 240);
+      }
+
+      function spawnMeteor() {
+        const fromLeft = Math.random() > 0.35;
+        meteors.push({
+          x: fromLeft ? Math.random() * W * 0.7 : W * 0.3 + Math.random() * W * 0.7,
+          y: Math.random() * H * 0.35,
+          vx: (fromLeft ? 1 : -1) * (8 + Math.random() * 7),
+          vy: 4.5 + Math.random() * 4,
+          life: 1.0,
+          len: 55 + Math.random() * 60
+        });
+      }
+
+      function spawnSparks(x, y, count, paletteIdx, speedMul = 1.0) {
+        const pal = PALETTES[paletteIdx];
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = (1.2 + Math.random() * 4.4) * speedMul;
+          const c = pal.colors[i % 4];
+          sparks.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
             life: 1.0,
-            decay: 0.018 + Math.random() * 0.018,
-            size: 1.5 + Math.random() * 2.4,
-            blue: toBlue
+            decay: 0.014 + Math.random() * 0.022,
+            size: 4 + Math.random() * 10,
+            sprite: SPRITES[paletteIdx][i % 4],
+            rgb: c
           });
         }
       }
 
-      function triggerColorSwitch(targetBlue, normX, normY, px, py) {
-        prevBlueBase = globalBlue;
-        isBlue = targetBlue;
-        rippleTargetBlue = isBlue ? 1 : 0;
-        rippleOrigin = { x: normX, y: normY };
-        rippleRadius = 0.01;
-        rippleActive = true;
-
-        document.body.classList.toggle("is-blue", isBlue);
-        hintEl.classList.add("hidden");
-
-        // Update code snippet dynamically
-        paletteVal.textContent = isBlue ? '"blue"' : '"crimson"';
-        paletteVal.className = isBlue ? "str-blue" : "str-pink";
-        paletteLine.classList.remove("flash", "flash-pink");
-        void paletteLine.offsetWidth;
-        paletteLine.classList.add(isBlue ? "flash" : "flash-pink");
-        setTimeout(() => paletteLine.classList.remove("flash", "flash-pink"), 750);
-
-        spawnParticles(px, py, isBlue);
+      function addShockwave(x, y, paletteIdx, maxR = 260) {
+        const rgb = PALETTES[paletteIdx].colors[1];
+        shockwaves.push({
+          x,
+          y,
+          r: 12,
+          maxR,
+          life: 1.0,
+          rgb
+        });
       }
 
-      function getCanvasCoords(e) {
-        const rect = canvas.getBoundingClientRect();
-        const px = e.clientX - rect.left;
-        const py = e.clientY - rect.top;
-        return {
-          px,
-          py,
-          nx: Math.max(0, Math.min(1, px / rect.width)),
-          ny: Math.max(0, Math.min(1, py / rect.height))
-        };
+      function triggerPaletteWave(newPaletteIdx, originScreenX, originScreenY) {
+        currentPalette = newPaletteIdx;
+        const pal = PALETTES[newPaletteIdx];
+        colorSwatch.style.background = pal.swatch;
+        colorSwatch.style.boxShadow = `0 0 12px ${pal.swatch}`;
+        colorName.textContent = pal.name;
+
+        const scale = Math.min(W, H) * 0.27;
+        const cx = W * 0.5;
+        const cy = H * 0.49;
+
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+          const p = particles[i];
+          // Approximate distance from touch origin for smooth wave delay
+          const sx = cx + p.x * scale;
+          const sy = cy + p.y * scale;
+          const d = Math.hypot(sx - originScreenX, sy - originScreenY);
+          p.targetPalette = newPaletteIdx;
+          p.switchDelay = Math.min(0.62, d / (Math.min(W, H) * 1.15));
+        }
       }
 
-      box.addEventListener("pointerdown", (e) => {
-        box.setPointerCapture(e.pointerId);
-        dragging = true;
+      function explodeParticles(force = 0.24) {
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+          const p = particles[i];
+          const len = Math.hypot(p.x, p.y, p.z) || 0.2;
+          const rnd = 0.65 + Math.random() * 0.95;
+          p.vx += (p.x / len) * force * rnd + (Math.random() - 0.5) * 0.08;
+          p.vy += (p.y / len) * force * rnd + (Math.random() - 0.5) * 0.08;
+          p.vz += (p.z / len) * force * rnd + (Math.random() - 0.5) * 0.08;
+        }
+      }
+
+      // Transition: Chaos -> Crimson Heart
+      function awakenHeart(px, py) {
+        if (phase !== 0) return;
+        phase = 1;
+        vibrate(25);
+        playChord([293.66, 369.99, 440.0, 587.33], 1.5, 0.055);
+        addShockwave(px, py, 0, Math.min(W, H) * 0.72);
+        spawnSparks(px, py, 24, 0, 1.1);
+        setHint("коснись сердца");
+      }
+
+      // Transition: Crimson Heart -> Electric Blue + Spawn 5 Stars
+      function turnHeartBlue(px, py) {
+        if (phase !== 1) return;
+        phase = 2;
+        caughtCount = 0;
+        vibrate([30, 40, 45]);
+        playChord([261.63, 329.63, 392.0, 523.25, 659.25], 1.8, 0.06);
+
+        triggerPaletteWave(1, px, py);
+        addShockwave(px, py, 1, Math.min(W, H) * 0.92);
+        spawnSparks(px, py, 42, 1, 1.35);
+        explodeParticles(0.085);
+
+        // Spawn 5 luminous blue comet orbs orbiting around the viewport
+        collectOrbs.length = 0;
+        const marginX = Math.min(64, W * 0.14);
+        const marginTop = Math.max(125, H * 0.18);
+        const marginBot = Math.max(130, H * 0.19);
+
+        for (let i = 0; i < 5; i++) {
+          const ang = (Math.PI * 2 * i) / 5 - Math.PI / 2;
+          const dist = Math.min(W, H) * 0.34;
+          const tx = Math.max(marginX, Math.min(W - marginX, W * 0.5 + Math.cos(ang) * dist));
+          const ty = Math.max(marginTop, Math.min(H - marginBot, H * 0.49 + Math.sin(ang) * dist));
+          collectOrbs.push({
+            x: W * 0.5,
+            y: H * 0.49,
+            vx: (tx - W * 0.5) * 0.085,
+            vy: (ty - H * 0.49) * 0.085,
+            anchorX: tx,
+            anchorY: ty,
+            phase: i * 1.35,
+            orbitR: 22 + Math.random() * 24,
+            speed: 0.9 + Math.random() * 0.55,
+            caught: false,
+            trail: []
+          });
+        }
+
+        progressDots.forEach(d => d.classList.remove("lit"));
+        progressCount.textContent = "0/5";
+        progressPill.classList.add("visible");
+        setHint("поймай 5 звёзд");
+      }
+
+      const CATCH_NOTES = [523.25, 587.33, 659.25, 783.99, 987.77];
+      const CATCH_PHRASES = [
+        "вот так...",
+        "красиво светишься",
+        "ещё немного",
+        "почти готово",
+        "теперь главный момент"
+      ];
+
+      function catchOrb(orb) {
+        if (orb.caught) return;
+        orb.caught = true;
+        caughtCount++;
+        ringReveal = caughtCount / 5;
+
+        vibrate(18);
+        playChime(CATCH_NOTES[caughtCount - 1] || 880, 1.05, 0.085);
+        spawnSparks(orb.x, orb.y, 26, 1, 1.15);
+        addShockwave(orb.x, orb.y, 1, 120);
+
+        // Energy beam flying from caught star into the heart center
+        beams.push({
+          sx: orb.x,
+          sy: orb.y,
+          cx: (orb.x + W * 0.5) * 0.5 + (Math.random() - 0.5) * 140,
+          cy: (orb.y + H * 0.49) * 0.5 + (Math.random() - 0.5) * 140,
+          ex: W * 0.5,
+          ey: H * 0.49,
+          t: 0
+        });
+
+        progressDots[caughtCount - 1].classList.add("lit");
+        progressCount.textContent = `${caughtCount}/5`;
+        setTitle(CATCH_PHRASES[caughtCount - 1]);
+
+        if (caughtCount >= 5) {
+          setTimeout(() => {
+            if (phase !== 2) return;
+            phase = 3;
+            charge = 0;
+            lastChargeBeepStep = 0;
+            progressPill.classList.remove("visible");
+            setHint("зажми сердце и держи");
+            playChord([392.0, 493.88, 587.33, 783.99], 1.4, 0.05);
+          }, 680);
+        }
+      }
+
+      // Transition: 100% Charge -> SUPERNOVA FINALE + SANDBOX!
+      function triggerSupernova() {
+        phase = 4;
+        isHoldingHeart = false;
+        charge = 0;
+        chargeLabel.classList.remove("visible");
+        setHint("");
+
+        vibrate([60, 45, 90, 40, 120]);
+        playChord([261.63, 329.63, 392.0, 493.88, 587.33, 783.99, 1046.5], 2.6, 0.065);
+
+        // Screen flash
+        flashOverlay.classList.add("boom");
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            flashOverlay.classList.remove("boom");
+          });
+        });
+
+        // Huge double shockwave + massive 3D blast + meteors
+        addShockwave(W * 0.5, H * 0.49, 1, Math.max(W, H) * 0.95);
+        setTimeout(() => addShockwave(W * 0.5, H * 0.49, 2, Math.max(W, H) * 0.8), 140);
+        spawnSparks(W * 0.5, H * 0.49, 85, 1, 2.2);
+        explodeParticles(0.32);
+
+        spawnMeteor();
+        setTimeout(spawnMeteor, 320);
+        setTimeout(spawnMeteor, 760);
+
+        setTimeout(() => {
+          setTitle("ты — космос ✦");
+          dock.classList.add("visible");
+          replayBtn.classList.remove("hidden");
+          setHint("крути, меняй формы и цвета");
+          setTimeout(() => {
+            if (phase === 4) setHint("");
+          }, 4200);
+        }, 700);
+      }
+
+      // Replay from beginning
+      function resetExperience() {
+        phase = 0;
+        currentShape = 0;
+        currentPalette = 0;
+        chaosInteractTime = 0;
+        caughtCount = 0;
+        charge = 0;
+        ringReveal = 0;
+        isHoldingHeart = false;
+        collectOrbs.length = 0;
+        beams.length = 0;
+
+        shapeIco.textContent = SHAPES_META[0].ico;
+        shapeName.textContent = SHAPES_META[0].name;
+        colorSwatch.style.background = PALETTES[1].swatch;
+        colorSwatch.style.boxShadow = `0 0 10px ${PALETTES[1].swatch}`;
+        colorName.textContent = PALETTES[1].name;
+
+        dock.classList.remove("visible");
+        replayBtn.classList.add("hidden");
+        progressPill.classList.remove("visible");
+        chargeLabel.classList.remove("visible");
+
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+          const p = particles[i];
+          const ang = Math.random() * Math.PI * 2;
+          const rad = 0.7 + Math.random() * 2.3;
+          p.x = Math.cos(ang) * rad;
+          p.y = (Math.random() - 0.5) * 2.8;
+          p.z = Math.sin(ang) * rad;
+          p.vx = (Math.random() - 0.5) * 0.015;
+          p.vy = (Math.random() - 0.5) * 0.015;
+          p.vz = (Math.random() - 0.5) * 0.015;
+          p.paletteIdx = 0;
+          p.targetPalette = 0;
+          p.switchDelay = 0;
+        }
+
+        setTitle("для тебя");
+        setHint("проведи пальцем по экрану");
+        playChime(440, 0.7, 0.06);
+      }
+
+      // ============================================================
+      // 7. SANDBOX CONTROLS
+      // ============================================================
+      replayBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        resetExperience();
+      });
+
+      shapeBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        currentShape = (currentShape + 1) % SHAPES.length;
+        shapeIco.textContent = SHAPES_META[currentShape].ico;
+        shapeName.textContent = SHAPES_META[currentShape].name;
+        vibrate(15);
+        playChord([440, 554.37, 659.25], 0.9, 0.05);
+        explodeParticles(0.065);
+        addShockwave(W * 0.5, H * 0.49, currentPalette, Math.min(W, H) * 0.55);
+      });
+
+      colorBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const nextP = (currentPalette + 1) % PALETTES.length;
+        vibrate(15);
+        playChime(587.33 + nextP * 65, 0.9, 0.07);
+        triggerPaletteWave(nextP, W * 0.5, H * 0.49);
+        addShockwave(W * 0.5, H * 0.49, nextP, Math.min(W, H) * 0.62);
+      });
+
+      boomBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        vibrate([30, 30, 50]);
+        playChord([293.66, 440.0, 587.33, 880.0], 1.6, 0.06);
+        explodeParticles(0.28);
+        addShockwave(W * 0.5, H * 0.49, currentPalette, Math.max(W, H) * 0.78);
+        spawnSparks(W * 0.5, H * 0.49, 55, currentPalette, 1.85);
+        spawnMeteor();
+      });
+
+      // ============================================================
+      // 8. POINTER / TOUCH INTERACTIONS
+      // ============================================================
+      function checkOrbHits(px, py) {
+        if (phase !== 2) return false;
+        let hitAny = false;
+        for (const orb of collectOrbs) {
+          if (orb.caught) continue;
+          if (Math.hypot(orb.x - px, orb.y - py) < 54) {
+            catchOrb(orb);
+            hitAny = true;
+          }
+        }
+        return hitAny;
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        ensureAudio();
+        canvas.setPointerCapture(e.pointerId);
+        pointerDown = true;
+        pointerPos = { x: e.clientX, y: e.clientY };
         pointerDownPos = { x: e.clientX, y: e.clientY };
-        lastPointerPos = { x: e.clientX, y: e.clientY };
-        firstTouchTriggeredOnDown = false;
+        lastPointer = { x: e.clientX, y: e.clientY };
 
-        // Guarantee immediate blue transformation on the very first touch!
-        if (!hasTouchedOnce) {
-          hasTouchedOnce = true;
-          firstTouchTriggeredOnDown = true;
-          const { px, py, nx, ny } = getCanvasCoords(e);
-          triggerColorSwitch(true, nx, ny, px, py);
+        spawnSparks(e.clientX, e.clientY, 8, currentPalette, 0.75);
+
+        if (phase === 0) {
+          playChime(392.0, 0.65, 0.055);
+        } else if (phase === 1) {
+          // Turn heart blue immediately on touch!
+          turnHeartBlue(e.clientX, e.clientY);
+        } else if (phase === 2) {
+          checkOrbHits(e.clientX, e.clientY);
+        } else if (phase === 3) {
+          // Forgiving hold area around center
+          if (Math.hypot(e.clientX - W * 0.5, e.clientY - H * 0.49) < Math.min(W, H) * 0.46) {
+            isHoldingHeart = true;
+            chargeLabel.classList.add("visible");
+          }
+        } else if (phase === 4) {
+          const now = performance.now();
+          if (now - lastTapTime < 310) {
+            // Double tap in sandbox -> shockwave + sparks
+            addShockwave(e.clientX, e.clientY, currentPalette, Math.min(W, H) * 0.68);
+            spawnSparks(e.clientX, e.clientY, 34, currentPalette, 1.4);
+            explodeParticles(0.11);
+            playChime(659.25, 0.9, 0.07);
+            vibrate(20);
+          }
+          lastTapTime = now;
         }
       });
 
-      box.addEventListener("pointermove", (e) => {
-        if (!dragging) return;
-        const dx = e.clientX - lastPointerPos.x;
-        const dy = e.clientY - lastPointerPos.y;
-        lastPointerPos = { x: e.clientX, y: e.clientY };
+      canvas.addEventListener("pointermove", (e) => {
+        if (!pointerDown) return;
+        const dx = e.clientX - lastPointer.x;
+        const dy = e.clientY - lastPointer.y;
+        lastPointer = { x: e.clientX, y: e.clientY };
+        pointerPos = { x: e.clientX, y: e.clientY };
 
-        yaw += dx * 0.011;
-        pitch = Math.max(-0.55, Math.min(0.55, pitch + dy * 0.008));
-        velYaw = dx * 0.0055;
-        velPitch = dy * 0.003;
+        const now = performance.now();
+        if (now - lastTrailTime > 16) {
+          lastTrailTime = now;
+          spawnSparks(e.clientX, e.clientY, 2, currentPalette, 0.38);
+        }
+
+        if (phase === 0) {
+          chaosInteractTime += Math.min(0.06, Math.hypot(dx, dy) * 0.0022);
+          if (chaosInteractTime >= 0.48) {
+            awakenHeart(e.clientX, e.clientY);
+          }
+        } else if (phase === 2) {
+          checkOrbHits(e.clientX, e.clientY);
+          rotY += dx * 0.007;
+          rotX = Math.max(-0.85, Math.min(0.85, rotX + dy * 0.006));
+        } else if (phase === 3) {
+          if (Math.hypot(e.clientX - W * 0.5, e.clientY - H * 0.49) > Math.min(W, H) * 0.52) {
+            isHoldingHeart = false;
+          }
+        } else if (phase === 4) {
+          rotY += dx * 0.0095;
+          rotX = Math.max(-1.05, Math.min(1.05, rotX + dy * 0.0075));
+          velY = dx * 0.0038;
+          velX = dy * 0.0028;
+        }
       });
 
       function endPointer(e) {
-        if (!dragging) return;
-        dragging = false;
+        if (!pointerDown) return;
+        pointerDown = false;
+        isHoldingHeart = false;
+        if (phase === 3 && charge < 1) {
+          chargeLabel.classList.remove("visible");
+        }
+        // Quick tap in Phase 0 also awakens the heart so user never gets stuck
         const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
-        if (dist < 14 && !firstTouchTriggeredOnDown) {
-          const { px, py, nx, ny } = getCanvasCoords(e);
-          triggerColorSwitch(!isBlue, nx, ny, px, py);
+        if (phase === 0 && dist < 24) {
+          awakenHeart(e.clientX, e.clientY);
         }
       }
 
-      box.addEventListener("pointerup", endPointer);
-      box.addEventListener("pointercancel", () => { dragging = false; });
+      canvas.addEventListener("pointerup", endPointer);
+      canvas.addEventListener("pointercancel", () => {
+        pointerDown = false;
+        isHoldingHeart = false;
+      });
 
-      // Light vector (normalized)
-      const lx = -0.42, ly = 0.62, lz = 0.66;
-      const lLen = Math.hypot(lx, ly, lz);
-      const light = [lx / lLen, ly / lLen, lz / lLen];
+      // ============================================================
+      // 9. MAIN 60 FPS RENDER LOOP
+      // ============================================================
+      let prevTime = performance.now();
+      let meteorTimer = 2.8;
 
-      const startTime = performance.now();
+      function render(now) {
+        const dt = Math.min(0.05, (now - prevTime) * 0.001);
+        prevTime = now;
+        const t = now * 0.001;
 
-      function animate(now) {
-        const elapsed = (now - startTime) * 0.001;
-
-        // Smooth bloom-in entrance
-        const introT = Math.min(1, elapsed / 1.35);
-        const easeOut = 1 - Math.pow(1 - introT, 3);
-
-        // Gentle heartbeat (lub-dub)
-        const beatPhase = (elapsed * 1.15) % 1.0;
-        const lub = Math.exp(-Math.pow((beatPhase - 0.14) / 0.055, 2)) * 0.042;
-        const dub = Math.exp(-Math.pow((beatPhase - 0.28) / 0.065, 2)) * 0.025;
-        const heartScale = (0.97 + lub + dub) * (0.15 + 0.85 * easeOut);
-
-        // Smooth auto-rotation + drag inertia
-        if (!dragging) {
-          yaw += 0.0065 + velYaw;
-          pitch += velPitch;
-          velYaw *= 0.93;
-          velPitch *= 0.9;
-          pitch *= 0.985;
+        // Smooth ambient background color interpolation
+        const targetPal = PALETTES[currentPalette];
+        for (let k = 0; k < 3; k++) {
+          bgRgb[k] += (targetPal.bgInner[k] - bgRgb[k]) * 0.045;
+          bgMidRgb[k] += (targetPal.bgMid[k] - bgMidRgb[k]) * 0.045;
         }
 
-        // Update color wave ripple
-        if (rippleActive) {
-          rippleRadius += 0.042;
-          if (rippleRadius >= 1.75) {
-            rippleActive = false;
-            globalBlue = rippleTargetBlue;
-          }
-        } else {
-          globalBlue += ((isBlue ? 1 : 0) - globalBlue) * 0.08;
+        // Occasional ambient shooting stars
+        meteorTimer -= dt;
+        if (meteorTimer <= 0) {
+          if (phase >= 2) spawnMeteor();
+          meteorTimer = 3.2 + Math.random() * 5.0;
         }
 
-        ctx.clearRect(0, 0, width, height);
-        ctx.font = `600 ${fontSize}px "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, "Courier New", monospace`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
+        // Charge mechanic during Phase 3
+        let shakeX = 0, shakeY = 0;
+        if (phase === 3) {
+          if (isHoldingHeart) {
+            charge = Math.min(1, charge + dt * 0.48);
+            const pct = Math.round(charge * 100);
+            chargeLabel.textContent = `${pct}%`;
+            chargeLabel.classList.add("visible");
 
-        const cy = Math.cos(yaw), sy = Math.sin(yaw);
-        const cp = Math.cos(pitch), sp = Math.sin(pitch);
+            // Subtle building tremble & rising harmonic pulses
+            const shakeMag = charge * charge * 4.5;
+            shakeX = (Math.random() - 0.5) * shakeMag;
+            shakeY = (Math.random() - 0.5) * shakeMag;
 
-        const charW = fontSize * 0.62;
-        const charH = fontSize * 1.08;
-        const gridW = (cols - 1) * charW;
-        const gridH = (rows - 1) * charH;
-        const offsetX = (width - gridW) * 0.5;
-        const offsetY = (height - gridH) * 0.5;
-
-        const invScale = 1.0 / Math.max(0.08, heartScale);
-        // Heart visual aspect mapping
-        const aspectX = (gridW / gridH) * 1.24;
-        const rangeY = 1.28;
-
-        for (let r = 0; r < rows; r++) {
-          const nyNorm = r / (rows - 1);
-          const screenY = offsetY + r * charH;
-          const ys = (0.5 - nyNorm) * 2.0 * rangeY + 0.07;
-
-          for (let c = 0; c < cols; c++) {
-            const nxNorm = c / (cols - 1);
-            const screenX = offsetX + c * charW;
-            const xs = (nxNorm - 0.5) * 2.0 * aspectX;
-
-            // Fast bounding-sphere check in unrotated screen plane
-            const r2 = (xs * xs + ys * ys) * invScale * invScale;
-            if (r2 > 2.25) continue;
-
-            // Raymarch along Z from front (1.55) to back (-1.55)
-            const zBound = Math.sqrt(Math.max(0.01, 2.25 - r2)) * heartScale;
-            let t = Math.min(1.55, zBound);
-            const tEnd = -t;
-            const step = 0.095;
-            let hit = false;
-            let prevT = t;
-            let hitX = 0, hitY = 0, hitZ = 0;
-
-            while (t >= tEnd) {
-              const persp = 1.0 - t * 0.07;
-              const px = xs * persp * invScale;
-              const py = ys * persp * invScale;
-              const pz = t * invScale;
-
-              // Inverse rotate by pitch (X) then yaw (Y)
-              const y1 = py * cp - pz * sp;
-              const z1 = py * sp + pz * cp;
-              const x2 = px * cy - z1 * sy;
-              const z2 = px * sy + z1 * cy;
-
-              const val = heartF(x2, y1, z2);
-              if (val <= 0.0) {
-                // Binary search refinement for crisp smooth normals
-                let lo = prevT;
-                let hi = t;
-                for (let k = 0; k < 4; k++) {
-                  const mid = 0.5 * (lo + hi);
-                  const mp = 1.0 - mid * 0.07;
-                  const mpx = xs * mp * invScale;
-                  const mpy = ys * mp * invScale;
-                  const mpz = mid * invScale;
-                  const my1 = mpy * cp - mpz * sp;
-                  const mz1 = mpy * sp + mpz * cp;
-                  const mx2 = mpx * cy - mz1 * sy;
-                  const mz2 = mpx * sy + mz1 * cy;
-                  if (heartF(mx2, my1, mz2) <= 0.0) {
-                    hi = mid;
-                    hitX = mx2; hitY = my1; hitZ = mz2;
-                  } else {
-                    lo = mid;
-                  }
-                }
-                if (hitX === 0 && hitY === 0 && hitZ === 0) {
-                  hitX = x2; hitY = y1; hitZ = z2;
-                }
-                hit = true;
-                break;
-              }
-              prevT = t;
-              t -= step;
+            const step = Math.floor(charge * 10);
+            if (step > lastChargeBeepStep && step < 10) {
+              lastChargeBeepStep = step;
+              playChime(320 + step * 58, 0.35, 0.055);
+              vibrate(10);
             }
-
-            if (!hit) continue;
-
-            // Compute analytical normal in object space, then rotate back to view space
-            const [onx, ony, onz] = heartNormal(hitX, hitY, hitZ);
-            // Forward rotate by yaw (Y) then pitch (X)
-            const nx1 = onx * cy + onz * sy;
-            const nz1 = -onx * sy + onz * cy;
-            const ny2 = ony * cp + nz1 * sp;
-            const nz2 = -ony * sp + nz1 * cp;
-
-            // Diffuse + rim + specular shading
-            const diff = Math.max(0.0, nx1 * light[0] + ny2 * light[1] + nz2 * light[2]);
-            const rim = Math.pow(1.0 - Math.max(0.0, Math.abs(nz2)), 2.2) * 0.42;
-            // Half-vector specular
-            const hx = light[0], hy = light[1], hz = light[2] + 1.0;
-            const hLen = Math.hypot(hx, hy, hz);
-            const spec = Math.pow(Math.max(0.0, (nx1 * hx + ny2 * hy + nz2 * hz) / hLen), 14.0) * 0.48;
-
-            const lum = Math.min(1.0, 0.14 + diff * 0.68 + rim + spec);
-
-            // Compute per-cell blueMix with expanding touch wave
-            let cellBlue = globalBlue;
-            let waveBoost = 0;
-            if (rippleActive) {
-              const d = Math.hypot(nxNorm - rippleOrigin.x, nyNorm - rippleOrigin.y);
-              const edge = (rippleRadius - d) / 0.24;
-              const mixT = Math.max(0, Math.min(1, edge));
-              cellBlue = lerp(prevBlueBase, rippleTargetBlue, mixT);
-              // Luminous shockwave crest right on the transition ring
-              const ringDist = Math.abs(d - rippleRadius + 0.08);
-              if (ringDist < 0.11) {
-                waveBoost = (1 - ringDist / 0.11) * 0.35;
-              }
+            if (charge >= 1) {
+              triggerSupernova();
             }
-
-            const finalLum = Math.min(1.0, lum + waveBoost);
-            const ch = wordStream[(c + r * 3) % streamLen];
-
-            ctx.fillStyle = samplePalette(finalLum, cellBlue);
-            ctx.fillText(ch, screenX, screenY);
+          } else if (charge > 0) {
+            charge = Math.max(0, charge - dt * 0.65);
+            chargeLabel.textContent = `${Math.round(charge * 100)}%`;
           }
         }
 
-        // Draw floating touch sparkles
-        for (let i = particles.length - 1; i >= 0; i--) {
-          const p = particles[i];
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vx *= 0.96;
-          p.vy *= 0.96;
-          p.life -= p.decay;
-          if (p.life <= 0) {
-            particles.splice(i, 1);
+        // 1) Draw deep cosmic nebula background
+        ctx.globalCompositeOperation = "source-over";
+        ctx.fillStyle = "#020308";
+        ctx.fillRect(0, 0, W, H);
+
+        const cx = W * 0.5 + shakeX;
+        const cy = H * 0.49 + shakeY;
+        const nebulaR = Math.max(W, H) * (0.58 + Math.sin(t * 0.8) * 0.04 + charge * 0.22);
+        const bgGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, nebulaR);
+        const boost = 1 + charge * 0.9;
+        bgGrad.addColorStop(0, `rgba(${Math.min(255, bgRgb[0] * boost) | 0}, ${Math.min(255, bgRgb[1] * boost) | 0}, ${Math.min(255, bgRgb[2] * boost) | 0}, 0.52)`);
+        bgGrad.addColorStop(0.45, `rgba(${bgMidRgb[0] | 0}, ${bgMidRgb[1] | 0}, ${bgMidRgb[2] | 0}, 0.32)`);
+        bgGrad.addColorStop(1, "rgba(2, 3, 8, 0)");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // 2) Background twinkling stars (+ hyperspace warp streaks while charging!)
+        ctx.globalCompositeOperation = "lighter";
+        for (const s of bgStars) {
+          const sx = ((s.x + rotY * 0.035 * s.z) % 1 + 1) % 1 * W;
+          const sy = ((s.y + rotX * 0.035 * s.z) % 1 + 1) % 1 * H;
+          const alpha = 0.25 + 0.6 * (0.5 + 0.5 * Math.sin(t * s.speed + s.twinkle));
+
+          if (charge > 0.08) {
+            const dx = cx - sx;
+            const dy = cy - sy;
+            const pull = charge * 0.14 * s.z;
+            ctx.strokeStyle = `rgba(155, 225, 255, ${alpha * (0.4 + charge * 0.6)})`;
+            ctx.lineWidth = s.r * 0.9;
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(sx + dx * pull, sy + dy * pull);
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = `rgba(215, 232, 255, ${alpha})`;
+            ctx.beginPath();
+            ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // 3) Meteors / Shooting stars
+        for (let i = meteors.length - 1; i >= 0; i--) {
+          const m = meteors[i];
+          m.x += m.vx;
+          m.y += m.vy;
+          m.life -= dt * 0.95;
+          if (m.life <= 0) {
+            meteors.splice(i, 1);
             continue;
           }
+          const grad = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 6, m.y - m.vy * 6);
+          grad.addColorStop(0, `rgba(255, 255, 255, ${m.life})`);
+          grad.addColorStop(0.35, `rgba(110, 220, 255, ${m.life * 0.7})`);
+          grad.addColorStop(1, "rgba(60, 140, 255, 0)");
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
-          ctx.fillStyle = p.blue
-            ? `rgba(110, 225, 255, ${p.life * 0.85})`
-            : `rgba(255, 130, 185, ${p.life * 0.85})`;
-          ctx.fill();
+          ctx.moveTo(m.x, m.y);
+          ctx.lineTo(m.x - m.vx * 6, m.y - m.vy * 6);
+          ctx.stroke();
         }
 
-        // Copy main canvas into low-res glow canvas for crisp neon bloom
-        gctx.clearRect(0, 0, glowCanvas.width, glowCanvas.height);
-        gctx.drawImage(canvas, 0, 0, glowCanvas.width, glowCanvas.height);
+        // 4) Auto-rotation + inertia
+        if (!pointerDown || phase === 3) {
+          const autoSpeed = 0.0055 + charge * 0.032;
+          rotY += autoSpeed + velY;
+          rotX += velX;
+          velY *= 0.93;
+          velX *= 0.91;
+          rotX *= 0.988;
+        }
 
-        requestAnimationFrame(animate);
+        // Heartbeat pulse (accelerates during charge!)
+        const beatRate = 1.15 + charge * 2.4;
+        const bp = (t * beatRate) % 1.0;
+        const lub = Math.exp(-Math.pow((bp - 0.14) / 0.055, 2)) * (0.048 + charge * 0.06);
+        const dub = Math.exp(-Math.pow((bp - 0.29) / 0.065, 2)) * (0.026 + charge * 0.03);
+        const pulseScale = (currentShape === 0 ? 1 + lub + dub : 1 + Math.sin(t * 1.4) * 0.02) * (1 - charge * 0.14);
+
+        // 5) Update & Render 1,180 Volumetric 3D Particles
+        const shapeArr = SHAPES[currentShape];
+        const baseScale = Math.min(W, H) * 0.255 * pulseScale;
+        const fov = 4.2;
+
+        const cyR = Math.cos(rotY), syR = Math.sin(rotY);
+        const cxR = Math.cos(rotX), sxR = Math.sin(rotX);
+
+        // Pointer in normalized 3D plane (for magnetic pull in chaos mode)
+        const ptrNX = (pointerPos.x - cx) / Math.max(120, baseScale);
+        const ptrNY = (pointerPos.y - cy) / Math.max(120, baseScale);
+
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+          const p = particles[i];
+
+          // Palette ripple switch countdown
+          if (p.paletteIdx !== p.targetPalette) {
+            p.switchDelay -= dt;
+            if (p.switchDelay <= 0) {
+              p.paletteIdx = p.targetPalette;
+            }
+          }
+
+          if (phase === 0) {
+            // Drifting cosmic stardust + silky vortex toward finger!
+            p.vx += Math.sin(t * 0.7 + p.phase) * 0.0005;
+            p.vy += Math.cos(t * 0.6 + p.phase * 1.3) * 0.0005;
+            if (pointerDown) {
+              const dx = ptrNX - p.x;
+              const dy = ptrNY - p.y;
+              const dz = 0 - p.z;
+              const dist = Math.hypot(dx, dy, dz) + 0.18;
+              const pull = 0.012 / dist;
+              // Swirl + attract
+              p.vx += (dx * pull - dy * pull * 0.45);
+              p.vy += (dy * pull + dx * pull * 0.45);
+              p.vz += dz * pull * 0.6;
+            }
+            p.vx *= 0.94;
+            p.vy *= 0.94;
+            p.vz *= 0.94;
+          } else {
+            // Target 3D coordinates for current shape
+            let tx = shapeArr[i * 3];
+            let ty = shapeArr[i * 3 + 1];
+            let tz = shapeArr[i * 3 + 2];
+
+            // For heart halo ring: keep drifting softly wide until stars are caught!
+            if (currentShape === 0 && p.isRing) {
+              const ringSpin = t * 0.65;
+              const rCos = Math.cos(ringSpin), rSin = Math.sin(ringSpin);
+              const rx = tx * rCos - tz * rSin;
+              const rz = tx * rSin + tz * rCos;
+              tx = rx;
+              tz = rz;
+              if (ringReveal < 0.05) {
+                tx *= 2.4;
+                ty *= 2.4;
+                tz *= 2.4;
+              }
+            }
+
+            const stiffness = phase === 4 ? 0.068 : 0.075;
+            p.vx += (tx - p.x) * stiffness;
+            p.vy += (ty - p.y) * stiffness;
+            p.vz += (tz - p.z) * stiffness;
+
+            // Gentle alive shimmer
+            p.vx += Math.sin(t * 2.1 + p.phase) * 0.0007;
+            p.vy += Math.cos(t * 1.9 + p.phase) * 0.0007;
+
+            p.vx *= 0.84;
+            p.vy *= 0.84;
+            p.vz *= 0.84;
+          }
+
+          p.x += p.vx;
+          p.y += p.vy;
+          p.z += p.vz;
+
+          // Hide unrevealed ring particles smoothly in Phase 1
+          let alphaMul = 1.0;
+          if (phase > 0 && currentShape === 0 && p.isRing) {
+            alphaMul = Math.max(0.08, ringReveal);
+          }
+
+          // 3D Rotate (Yaw Y then Pitch X)
+          const x1 = p.x * cyR - p.z * syR;
+          const z1 = p.x * syR + p.z * cyR;
+          const y2 = p.y * cxR - z1 * sxR;
+          const z2 = p.y * sxR + z1 * cxR;
+
+          const persp = fov / (fov + z2 + 1.85);
+          if (persp <= 0.05) continue;
+
+          const sx = cx + x1 * baseScale * persp;
+          const sy = cy + y2 * baseScale * persp;
+
+          // Skip offscreen
+          if (sx < -30 || sx > W + 30 || sy < -30 || sy > H + 30) continue;
+
+          // Depth-based size & twinkle
+          const twinkle = 0.72 + 0.28 * Math.sin(t * 3.4 + p.phase);
+          const depthAlpha = Math.max(0.18, Math.min(1.0, (1.45 - z2 * 0.42))) * twinkle * alphaMul;
+          const spriteSize = (7.5 + p.size * 11.5) * persp * (1 + charge * 0.28);
+
+          ctx.globalAlpha = depthAlpha;
+          const sprite = SPRITES[p.paletteIdx][p.colorIdx];
+          ctx.drawImage(sprite, sx - spriteSize * 0.5, sy - spriteSize * 0.5, spriteSize, spriteSize);
+        }
+
+        ctx.globalAlpha = 1.0;
+
+        // 6) Energy Charge Ring around Heart (Phase 3)
+        if (phase === 3 && charge > 0.005) {
+          const ringR = Math.min(W, H) * 0.34;
+          ctx.strokeStyle = "rgba(80, 195, 255, 0.16)";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = "#6ce8ff";
+          ctx.lineWidth = 4;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.arc(cx, cy, ringR, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * charge);
+          ctx.stroke();
+
+          // Glowing tip orb on charge arc
+          const tipAng = -Math.PI / 2 + Math.PI * 2 * charge;
+          const tx = cx + Math.cos(tipAng) * ringR;
+          const ty = cy + Math.sin(tipAng) * ringR;
+          ctx.drawImage(WHITE_SPRITE, tx - 18, ty - 18, 36, 36);
+        }
+
+        // 7) Collectible Blue Comet Orbs (Phase 2)
+        if (phase === 2) {
+          for (const orb of collectOrbs) {
+            if (orb.caught) continue;
+            const targetX = orb.anchorX + Math.cos(t * orb.speed + orb.phase) * orb.orbitR;
+            const targetY = orb.anchorY + Math.sin(t * orb.speed * 1.2 + orb.phase) * orb.orbitR;
+            orb.vx += (targetX - orb.x) * 0.025;
+            orb.vy += (targetY - orb.y) * 0.025;
+            orb.vx *= 0.88;
+            orb.vy *= 0.88;
+            orb.x += orb.vx;
+            orb.y += orb.vy;
+
+            orb.trail.push({ x: orb.x, y: orb.y });
+            if (orb.trail.length > 14) orb.trail.shift();
+
+            // Glowing comet tail
+            for (let j = 0; j < orb.trail.length; j++) {
+              const frac = (j + 1) / orb.trail.length;
+              const tr = orb.trail[j];
+              const sz = 10 + frac * 22;
+              ctx.globalAlpha = frac * 0.45;
+              ctx.drawImage(SPRITES[1][1], tr.x - sz * 0.5, tr.y - sz * 0.5, sz, sz);
+            }
+
+            // Pulsing star core + outer ring
+            const pulse = 1 + 0.16 * Math.sin(t * 5.2 + orb.phase);
+            const sz = 52 * pulse;
+            ctx.globalAlpha = 0.98;
+            ctx.drawImage(WHITE_SPRITE, orb.x - sz * 0.5, orb.y - sz * 0.5, sz, sz);
+
+            ctx.globalAlpha = 0.55;
+            ctx.strokeStyle = "#8ceeff";
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.arc(orb.x, orb.y, 18 * pulse, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1.0;
+        }
+
+        // 8) Energy Beams flying into the heart when a star is caught
+        for (let i = beams.length - 1; i >= 0; i--) {
+          const b = beams[i];
+          b.t += dt * 2.1;
+          if (b.t >= 1) {
+            spawnSparks(b.ex, b.ey, 18, 1, 1.1);
+            beams.splice(i, 1);
+            continue;
+          }
+          const u = b.t;
+          const inv = 1 - u;
+          const bx = inv * inv * b.sx + 2 * inv * u * b.cx + u * u * b.ex;
+          const by = inv * inv * b.sy + 2 * inv * u * b.cy + u * u * b.ey;
+          ctx.drawImage(WHITE_SPRITE, bx - 22, by - 22, 44, 44);
+          spawnSparks(bx, by, 1, 1, 0.35);
+        }
+
+        // 9) Expanding Shockwaves
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          const sw = shockwaves[i];
+          sw.r += (sw.maxR - sw.r) * 0.095 + 2.5;
+          sw.life -= dt * 1.35;
+          if (sw.life <= 0) {
+            shockwaves.splice(i, 1);
+            continue;
+          }
+          ctx.strokeStyle = `rgba(${sw.rgb[0]}, ${sw.rgb[1]}, ${sw.rgb[2]}, ${sw.life * 0.72})`;
+          ctx.lineWidth = 2.5 * sw.life + 0.6;
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // 10) Floating Sparks & Finger Stardust Trails
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const sp = sparks[i];
+          sp.x += sp.vx;
+          sp.y += sp.vy;
+          sp.vx *= 0.955;
+          sp.vy *= 0.955;
+          sp.life -= sp.decay;
+          if (sp.life <= 0) {
+            sparks.splice(i, 1);
+            continue;
+          }
+          const sz = sp.size * (0.4 + sp.life * 1.1);
+          ctx.globalAlpha = sp.life * 0.9;
+          ctx.drawImage(sp.sprite, sp.x - sz * 0.5, sp.y - sz * 0.5, sz, sz);
+        }
+
+        ctx.globalAlpha = 1.0;
+        requestAnimationFrame(render);
       }
 
-      requestAnimationFrame(animate);
+      requestAnimationFrame(render);
     })();
   </script>
 </body>
